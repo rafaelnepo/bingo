@@ -228,8 +228,12 @@
   #focusCall { display: flex; align-items: baseline; gap: .26em; font-size: min(41cqw, 128cqh); line-height: .8; white-space: nowrap; }
   /* The two labels sit above and below the column of previous numbers */
   #focusMeta { display: contents; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); }
-  #focusMeta span { grid-column: 2; padding: 4px 4px 0; }
-  #focusMeta span + span { grid-row: 3; padding: 0 4px 2px; text-align: right; }
+  #focusMeta span { grid-column: 2; padding: 4px 0 0; display: flex; align-items: center; justify-content: center; gap: .7em; text-indent: .12em; }
+  #focusMeta span + span { grid-row: 3; padding: 0 0 2px; }
+  /* Down triangles either side of "Anteriores": newest at the top, older going down */
+  #focusMeta span:first-child::before, #focusMeta span:first-child::after {
+    content: ""; border: .36em solid transparent; border-top: .62em solid currentColor; border-bottom: 0;
+  }
   #focusRecent { grid-column: 2; grid-row: 2; display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 10px; }
   #focusRecent div {
     container-type: size; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 1.3vw;

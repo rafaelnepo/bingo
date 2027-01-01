@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bingo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Painel de bingo para tablet ligado a um projetor.">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bingo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root {
+    --ink: #14161a;
+    --quiet: #6a6f78;
+    --line: #c9cdd4;
+    --gap: 6px;
+    --cell-h: min(6vw, 8.6vh);
+    --cell-h: min(6vw, 8.6dvh);
+  }
+  /* One colour per letter; --on is the text colour that reads on top of it. */
+  .B { --c: #0057d9; --on: #fff; }
+  .I { --c: #d0021b; --on: #fff; }
+  .N { --c: #7a1fa2; --on: #fff; }
+  .G { --c: #007a3d; --on: #fff; }
+  .O { --c: #ffae00; --on: #14161a; }
+
+  * { box-sizing: border-box; margin: 0; }
+  html, body {
+    position: fixed; inset: 0; overflow: hidden;
+    background: #fff; color: var(--ink);
+    font-family: "Avenir Next", -apple-system, system-ui, sans-serif;
+    font-weight: 800;
+    font-variant-numeric: lining-nums;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  button {
+    font: inherit; color: inherit; border: 0; padding: 0; background: none;
+    touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  }
+  button:focus-visible { outline: 5px solid var(--ink); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  #app {
+    height: 100%;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+             max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    display: grid; gap: 14px;
+    grid-template-columns: minmax(0, 1fr) 26vw;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  /* ---------- current number ---------- */
+  #stage {
+    container-type: size;
+    position: relative; overflow: hidden; border-radius: 28px;
+    background: var(--c, #eef0f3); color: var(--on, var(--ink));
+    display: grid; place-items: center;
+  }
+  #call {
+    display: flex; align-items: center; gap: .1em;
+    font-size: 46cqw; font-size: min(46cqw, 112cqh);
+    line-height: .8; white-space: nowrap;
+  }
+  /* The letter sits in a ball so "O 70" can't be misread as "070". */
+  #call .letter {
+    width: 1.36em; height: 1.36em; border-radius: 50%; font-size: .46em; letter-spacing: 0;
+    display: grid; place-items: center; background: #fff; color: var(--c);
+  }
+  #stage.O .letter { color: var(--ink); }
+  #call.pop { animation: pop .45s cubic-bezier(.16, 1, .3, 1); }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+
+  #word { display: flex; gap: 1.5cqw; }
+  #word span {
+    width: 17cqw; height: 17cqw; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--c); color: var(--on);
+    font-size: 11.5cqw; line-height: 1;
+  }
+
+  /* ---------- side panel ---------- */
+  #side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  #meta { display: flex; justify-content: space-between; font-size: 20px; color: var(--quiet); }
+  #recent { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #recent div {
+    container-type: size; border-radius: 14px; background: #eef0f3;
+    display: grid; place-items: center;
+  }
+  #recent .filled { background: var(--c); color: var(--on); }
+  #recent span { font-size: min(96cqh, 34cqw); line-height: 1; white-space: nowrap; }
+  #hint { flex: 1; display: grid; place-items: center; text-wrap: balance; font-size: 32px; line-height: 1.2; text-align: center; padding: 8px 0; }
+  #tools { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #tools button { height: 54px; border: 3px solid var(--line); border-radius: 14px; font-size: 19px; }
+  #tools button:active { background: #eef0f3; }
+  #tools button:disabled { color: #a4a9b1; }
+
+  /* ---------- board ---------- */
+  #board { grid-column: 1 / -1; display: grid; gap: var(--gap); }
+  .row {
+    display: grid; gap: var(--gap);
+    grid-template-columns: calc(var(--cell-h) + 8px) repeat(15, minmax(0, 1fr));
+  }
+  .row > * {
+    height: var(--cell-h); display: grid; place-items: center; line-height: 1;
+    font-size: min(calc(var(--cell-h) * .74), 4vw); letter-spacing: -.03em;
+  }
+  .row .head {
+    width: var(--cell-h); border-radius: 50%;
+    background: var(--c); color: var(--on);
+  }
+  .cell { border-radius: 10px; background: #f1f2f5; color: var(--quiet); font-weight: 600; }
+  .cell.called { background: var(--c); color: var(--on); font-weight: 700; }
+  .cell.latest { outline: 5px solid var(--ink); outline-offset: -1px; z-index: 1; }
+  .cell:not(.called):active { background: var(--line); }
+
+  /* ---------- dialogs ---------- */
+  dialog {
+    margin: auto; border: 0; border-radius: 28px; padding: 36px;
+    width: min(760px, 92vw); color: var(--ink); background: #fff; text-align: center;
+  }
+  dialog:focus { outline: none; }
+  dialog::backdrop { background: rgb(20 22 26 / .7); }
+  dialog h2 { font-size: 44px; line-height: 1.1; text-wrap: balance; }
+  dialog p { font-size: 22px; font-weight: 600; line-height: 1.35; margin-top: 10px; text-wrap: balance; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 28px; }
+  .choices button { min-height: 96px; padding: 16px; border-radius: 20px; font-size: 28px; line-height: 1.15; }
+  .solid { background: var(--ink); color: #fff; }
+  .plain { border: 3px solid var(--line); }
+  dialog button:active { transform: scale(.98); }
+
+  @media (orientation: portrait) {
+    #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr) auto; }
+    #recent { grid-template-rows: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px), (max-height: 500px) {
+    #app { gap: 8px; }
+    :root { --gap: 3px; }
+    .cell { border-radius: 5px; }
+    #meta { font-size: 14px; }
+    #tools button { height: 44px; font-size: 14px; }
+    #hint { font-size: 15px; }
+    dialog { padding: 20px; }
+    dialog h2 { font-size: 28px; }
+    dialog p { font-size: 17px; }
+    .choices { margin-top: 16px; }
+    .choices button { font-size: 20px; min-height: 64px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #call.pop { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main id="app">
+  <section id="stage" aria-live="assertive">
+    <div id="word" aria-label="Bingo">
+      <span class="B">B</span><span class="I">I</span><span class="N">N</span><span class="G">G</span><span class="O">O</span>
+    </div>
+    <div id="call" hidden><span class="letter"></span><span class="number"></span></div>
+  </section>
+
+  <aside id="side">
+    <div id="meta"><span>Anteriores</span><span id="count"></span></div>
+    <div id="recent"><div><span></span></div><div><span></span></div><div><span></span></div></div>
+    <div id="hint">Toque no primeiro número sorteado</div>
+    <div id="tools">
+      <button id="undo">Desfazer</button>
+      <button id="new">Novo jogo</button>
+    </div>
+  </aside>
+
+  <section id="board" aria-label="Números sorteados"></section>
+</main>
+
+<dialog id="newDialog" autofocus>
+  <h2>Começar um novo jogo?</h2>
+  <p>Todos os números marcados serão apagados.</p>
+  <div class="choices">
+    <button class="plain" id="newNo">Continuar este</button>
+    <button class="solid" id="newYes">Novo jogo</button>
+  </div>
+</dialog>
+
+<dialog id="removeDialog" autofocus>
+  <h2 id="removeTitle"></h2>
+  <p>Ele será apagado do painel.</p>
+  <div class="choices">
+    <button class="plain" id="removeNo">Manter</button>
+    <button class="solid" id="removeYes">Desmarcar</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const LETTERS = 'BINGO', TOTAL = 75, KEY = 'bingo-called';
+  const COOLDOWN = 600; // ms after a tap in which a repeat on the same number is ignored
+  const $ = id => document.getElementById(id);
+  const letterOf = n => LETTERS[Math.floor((n - 1) / 15)];
+
+  let called = load(); // numbers in the order they came out of the machine
+  let removing = null;
+  let lastTap = { n: 0, at: 0 };
+
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      const ok = Array.isArray(saved) && new Set(saved).size === saved.length
+        && saved.every(n => Number.isInteger(n) && n >= 1 && n <= TOTAL);
+      if (ok) return saved;
+    } catch {}
+    return [];
+  }
+
+  function update(next, pop) {
+    called = next;
+    try { localStorage.setItem(KEY, JSON.stringify(called)); } catch {}
+    render(pop);
+  }
+
+  const cells = [];
+  [...LETTERS].forEach((letter, r) => {
+    const row = document.createElement('div');
+    row.className = 'row ' + letter;
+    const head = document.createElement('div');
+    head.className = 'head';
+    head.textContent = letter;
+    row.append(head);
+    for (let n = r * 15 + 1; n <= r * 15 + 15; n++) {
+      const cell = document.createElement('button');
+      cell.textContent = n;
+      cell.addEventListener('click', () => tapCell(n));
+      cells[n] = cell;
+      row.append(cell);
+    }
+    $('board').append(row);
+  });
+
+  function render(pop) {
+    const last = called.at(-1);
+    const started = last !== undefined;
+
+    for (let n = 1; n <= TOTAL; n++) {
+      const on = called.includes(n);
+      cells[n].className = 'cell' + (on ? ' called' : '') + (n === last ? ' latest' : '');
+      cells[n].setAttribute('aria-label', `${letterOf(n)} ${n}${on ? ', sorteado' : ''}`);
+    }
+
+    $('stage').className = started ? letterOf(last) : '';
+    $('word').hidden = started;
+    $('call').hidden = !started;
+    $('call').classList.remove('pop');
+    if (started) {
+      $('call').children[0].textContent = letterOf(last);
+      $('call').children[1].textContent = last;
+      if (pop) { void $('call').offsetWidth; $('call').classList.add('pop'); }
+    }
+
+    const before = called.slice(0, -1).slice(-3).reverse();
+    [...$('recent').children].forEach((box, i) => {
+      const n = before[i];
+      box.className = n ? 'filled ' + letterOf(n) : '';
+      box.firstChild.textContent = n ? `${letterOf(n)} ${n}` : '';
+    });
+
+    $('count').textContent = `${called.length} de ${TOTAL}`;
+    $('hint').hidden = started;
+    $('meta').hidden = $('recent').hidden = !started;
+    $('undo').disabled = $('new').disabled = !started;
+  }
+
+  function tapCell(n) {
+    const now = performance.now();
+    if (n === lastTap.n && now - lastTap.at < COOLDOWN) return;
+    lastTap = { n, at: now };
+    if (called.includes(n)) askRemove(n);
+    else update([...called, n], true);
+  }
+
+  function askRemove(n) {
+    removing = n;
+    $('removeTitle').textContent = `Desmarcar ${letterOf(n)} ${n}?`;
+    $('removeDialog').showModal();
+  }
+
+  $('undo').addEventListener('click', () => askRemove(called.at(-1)));
+  $('removeNo').addEventListener('click', () => $('removeDialog').close());
+  $('removeYes').addEventListener('click', () => {
+    $('removeDialog').close();
+    update(called.filter(n => n !== removing));
+  });
+  $('new').addEventListener('click', () => $('newDialog').showModal());
+  $('newNo').addEventListener('click', () => $('newDialog').close());
+  $('newYes').addEventListener('click', () => {
+    $('newDialog').close();
+    update([]);
+  });
+
+  // No pinch zoom, no long-press menu
+  for (const type of ['gesturestart', 'contextmenu']) {
+    document.addEventListener(type, e => e.preventDefault());
+  }
+
+  // Keep the screen on while the game is showing
+  let lock = null;
+  async function stayAwake() {
+    if (!navigator.wakeLock || document.visibilityState !== 'visible' || (lock && !lock.released)) return;
+    try { lock = await navigator.wakeLock.request('screen'); } catch {}
+  }
+  document.addEventListener('visibilitychange', stayAwake);
+  document.addEventListener('click', stayAwake);
+  stayAwake();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  render();
+})();
+</script>
+</body>
+</html>

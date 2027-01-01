@@ -215,6 +215,32 @@
   @keyframes blast { from { transform: scale(0) rotate(-25deg); } }
   @keyframes bounce { to { transform: translateY(-3vw); } }
 
+  /* ---------- start screen ---------- */
+  #splash {
+    position: fixed; inset: 0; z-index: 20; background: var(--bg);
+    display: grid; place-items: center; align-content: center; gap: 5.5vh;
+    transition: opacity .45s ease-out, transform .45s ease-out;
+  }
+  #splash.gone { opacity: 0; transform: scale(1.05); pointer-events: none; }
+  /* The logo is a mask, so it takes the theme's ink colour. */
+  #logo {
+    width: min(36vw, 75vh); aspect-ratio: 900 / 420; background: var(--ink);
+    -webkit-mask: url("yuba-logo.svg") center / contain no-repeat;
+    mask: url("yuba-logo.svg") center / contain no-repeat;
+  }
+  #splashWord { display: flex; gap: 1.6vw; }
+  #splashWord .ball {
+    width: 15vw; height: 15vw; font-size: 10vw; box-shadow: var(--raise);
+    animation: drop .7s cubic-bezier(.2, 1.4, .4, 1) backwards;
+    animation-delay: calc(.15s + var(--i) * 90ms);
+  }
+  #start {
+    font-size: 26px; letter-spacing: .14em; text-transform: uppercase; color: var(--quiet);
+    animation: breathe 1.4s ease-in-out infinite alternate;
+  }
+  @keyframes drop { from { transform: translateY(-14vh) scale(.6); opacity: 0; } }
+  @keyframes breathe { to { opacity: .35; } }
+
   /* ---------- dialogs ---------- */
   dialog {
     margin: auto; border: 2px solid var(--edge); border-radius: 30px; padding: 34px;
@@ -290,7 +316,7 @@
     .switch { min-height: 52px; font-size: 16px; padding: 0 10px 0 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #call.pop, #party, #shout span { animation: none; }
+    #call.pop, #party, #shout span, #splashWord .ball, #start { animation: none; }
   }
 </style>
 </head>
@@ -318,6 +344,14 @@
 
   <section id="board" aria-label="Números sorteados"></section>
 </main>
+
+<div id="splash">
+  <div id="logo" role="img" aria-label="Yuba"></div>
+  <div id="splashWord" aria-label="Bingo">
+    <span class="ball B" style="--i:0">B</span><span class="ball I" style="--i:1">I</span><span class="ball N" style="--i:2">N</span><span class="ball G" style="--i:3">G</span><span class="ball O" style="--i:4">O</span>
+  </div>
+  <div id="start"></div>
+</div>
 
 <div id="party" hidden>
   <div id="shout" role="img" aria-label="Bingo!"></div>
@@ -483,6 +517,10 @@
       theme(t) {
         const root = [392, 440, 523.25][Math.floor(rand(0, 3))] * bend();
         [1, 1.25, 1.5].forEach((m, i) => tone(root * m, t + i * rand(.045, .06), .16, .18, 'triangle'));
+      },
+      start(t) {
+        const b = bend();
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f * b, t + i * rand(.07, .085), .22, .22, 'triangle'));
       },
       reset(t) {
         const b = bend();
@@ -776,6 +814,15 @@
 
   $('bingo').addEventListener('click', startParty);
   $('party').addEventListener('click', stopParty);
+
+  // ---------- start screen ----------
+  // The first touch also wakes the sound engine, so the first number isn't delayed by it.
+  $('start').textContent = called.length ? 'Toque para continuar' : 'Toque para começar';
+  $('splash').addEventListener('click', () => {
+    sound.play('start');
+    $('splash').classList.add('gone');
+    setTimeout(() => { $('splash').hidden = true; }, 500);
+  }, { once: true });
 
   // No pinch zoom, no long-press menu
   for (const type of ['gesturestart', 'contextmenu']) {

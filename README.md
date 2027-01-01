@@ -12,6 +12,8 @@ A touch-only bingo caller for an iPad connected to a projector. It uses 75 numbe
 
 ## Play
 
+The app opens on a start screen with the Yuba logo. Touch anywhere to begin.
+
 Draw numbers with your own machine or cage. The app shows them; it doesn't pick them.
 
 - Tap each number on the board as it comes out. It fills the screen and stays marked on the board.

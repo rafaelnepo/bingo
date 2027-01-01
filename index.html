@@ -30,19 +30,19 @@
      --cB…--cO are the letter colours, --oB…--oO the text colour that reads on each. */
   [data-theme="classico"] {
     --bg: #e9e9e4; --key: #f0f0eb; --well: #dcdcd6; --ink: #1b1c1e; --quiet: #5b5f66;
-    --hi: #ffffff; --lo: #b9bab2; --edge: transparent; --accent: #f0641e; --on-accent: #1b1c1e;
+    --hi: #ffffff; --lo: #b9bab2; --edge: transparent; --accent: #ffcb1f; --on-accent: #1b1c1e;
     --cB: #0057d9; --oB: #fff; --cI: #d0021b; --oI: #fff; --cN: #7a1fa2; --oN: #fff;
     --cG: #007a3d; --oG: #fff; --cO: #ffae00; --oO: #14161a;
   }
   [data-theme="areia"] {
     --bg: #e6dccb; --key: #eee5d5; --well: #d8ccb8; --ink: #2a2118; --quiet: #685b4b;
-    --hi: #fbf4e6; --lo: #bdae95; --edge: transparent; --accent: #b93d25; --on-accent: #fff;
+    --hi: #fbf4e6; --lo: #bdae95; --edge: transparent; --accent: #f5bd14; --on-accent: #2a2118;
     --cB: #0057d9; --oB: #fff; --cI: #d0021b; --oI: #fff; --cN: #7a1fa2; --oN: #fff;
     --cG: #007a3d; --oG: #fff; --cO: #ffae00; --oO: #14161a;
   }
   [data-theme="grafite"] {
     --bg: #2b2d31; --key: #33363b; --well: #222428; --ink: #f2f2ee; --quiet: #adb1b9;
-    --hi: #41444b; --lo: #17181a; --edge: transparent; --accent: #ff7a2f; --on-accent: #1b1c1e;
+    --hi: #41444b; --lo: #17181a; --edge: transparent; --accent: #ffcf3a; --on-accent: #1b1c1e;
     --cB: #2f7bff; --oB: #fff; --cI: #ee2f45; --oI: #fff; --cN: #a24bd6; --oN: #fff;
     --cG: #0f9d55; --oG: #fff; --cO: #ffb81c; --oO: #14161a;
   }
@@ -55,13 +55,13 @@
   /* Okabe-Ito palette: stays distinguishable with red-green and blue-yellow colour blindness. */
   [data-theme="daltonico"] {
     --bg: #ececec; --key: #f4f4f4; --well: #dedede; --ink: #111111; --quiet: #505050;
-    --hi: #ffffff; --lo: #bbbbbb; --edge: transparent; --accent: #111111; --on-accent: #fff;
+    --hi: #ffffff; --lo: #bbbbbb; --edge: transparent; --accent: #f0e442; --on-accent: #111;
     --cB: #0072b2; --oB: #fff; --cI: #d55e00; --oI: #111; --cN: #cc79a7; --oN: #111;
     --cG: #009e73; --oG: #111; --cO: #f0e442; --oO: #111;
   }
   [data-theme="contraste"] {
     --bg: #000000; --key: #141414; --well: #000000; --ink: #ffffff; --quiet: #d6d6d6;
-    --hi: #2c2c2c; --lo: #000000; --edge: #6a6a6a; --accent: #ffffff; --on-accent: #000;
+    --hi: #2c2c2c; --lo: #000000; --edge: #6a6a6a; --accent: #f0e442; --on-accent: #000;
     --cB: #56b4e9; --oB: #000; --cI: #d55e00; --oI: #000; --cN: #cc79a7; --oN: #000;
     --cG: #009e73; --oG: #000; --cO: #f0e442; --oO: #000;
   }
@@ -197,23 +197,91 @@
   .cell.called { background: var(--c); color: var(--on); font-weight: 700; border-color: transparent; box-shadow: var(--lit); }
   .cell.latest { outline: 4px solid var(--ink); outline-offset: 1px; z-index: 1; }
 
-  /* ---------- bingo! ---------- */
+  /* ---------- full-screen number ---------- */
+  #stage { cursor: pointer; }
+  #focus {
+    position: fixed; inset: 0; z-index: 9; background: var(--bg);
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+             max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 12px;
+    animation: zoom .22s ease-out;
+  }
+  @keyframes zoom { from { opacity: 0; transform: scale(.96); } }
+  #focusFrame { border-radius: 30px; padding: 9px; min-height: 0; background: var(--well); border: 2px solid var(--edge); box-shadow: var(--sink); }
+  #focusScreen {
+    container-type: size; height: 100%; border-radius: 22px; overflow: hidden;
+    display: grid; place-items: center; background: var(--c); color: var(--on);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / .13), rgb(255 255 255 / 0) 45%);
+    box-shadow: inset 0 2px 7px rgb(0 0 0 / .28);
+  }
+  #focusCall { display: flex; align-items: baseline; gap: .26em; font-size: min(41cqw, 128cqh); line-height: .8; white-space: nowrap; }
+  #focusMeta { display: flex; justify-content: space-between; padding: 4px 6px 0; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); }
+  #focusRecent { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 10px; height: 19vh; }
+  #focusRecent div {
+    container-type: size; border-radius: 14px; display: grid; place-content: center; justify-items: center;
+    background: var(--well); border: 2px solid var(--edge); box-shadow: var(--sink-s);
+  }
+  #focusRecent .filled { background: var(--c); color: var(--on); box-shadow: var(--raise-s); }
+  #focusRecent span { line-height: 1; font-size: min(26cqw, 30cqh); }
+  #focusRecent span + span { font-size: min(50cqw, 56cqh); letter-spacing: -.03em; }
+
+  /* ---------- bingo! ----------
+     Four celebrations take turns. #party gets the name of the one playing as its class. */
   #party {
     position: fixed; inset: 0; z-index: 10; overflow: hidden;
     display: grid; place-items: center;
-    background: var(--cO); color: var(--oO);
     animation: flood .3s ease-out;
   }
-  #shout { display: flex; font-size: 25.5vw; line-height: 1; letter-spacing: -.01em; }
+  /* Back to front: stripes, most of the confetti, the word, a little confetti, the hint */
+  #shout { position: relative; z-index: 1; display: flex; font-size: 25.5vw; line-height: 1; letter-spacing: -.01em; }
   #shout span {
     animation: blast .7s cubic-bezier(.2, 1.5, .4, 1) backwards, bounce 1.1s ease-in-out 1.2s infinite alternate;
     animation-delay: calc(var(--i) * 70ms), calc(1.2s + var(--i) * 130ms);
   }
-  #confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #back { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); font-size: 26px; }
+  .confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #confetti { z-index: 2; }
+  #stripes { display: none; }
+  #back {
+    position: absolute; z-index: 3; bottom: max(24px, env(safe-area-inset-bottom)); padding: 12px 26px; border-radius: 40px;
+    background: var(--bg); color: var(--ink); font-size: 22px; box-shadow: 0 4px 14px rgb(0 0 0 / .3);
+  }
   @keyframes flood { from { opacity: 0; } }
   @keyframes blast { from { transform: scale(0) rotate(-25deg); } }
   @keyframes bounce { to { transform: translateY(-3vw); } }
+
+  /* 1. One flood of yellow */
+  #party.flood { background: var(--cO); color: var(--oO); }
+
+  /* 2. Five bands of colour, one letter each, sliding in from top and bottom */
+  #party.bands { background: var(--ink); }
+  .bands #stripes, .bands #shout { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .bands #shout { font-size: 17.5vw; }
+  .bands #stripes i { background: var(--c); }
+  .bands #shout span { display: grid; place-items: center; color: var(--on); }
+  .bands #stripes i, .bands #shout span {
+    animation: slideDown .65s cubic-bezier(.2, 1.25, .4, 1) backwards;
+    animation-delay: calc(var(--i) * 90ms);
+  }
+  .bands #stripes i:nth-child(even), .bands #shout span:nth-child(even) { animation-name: slideUp; }
+  @keyframes slideDown { from { transform: translateY(-100%); } }
+  @keyframes slideUp { from { transform: translateY(100%); } }
+
+  /* 3. Five giant balls dropping in */
+  #party.balls { background: var(--bg); }
+  .balls #shout { gap: 1.8vw; font-size: 12vw; }
+  .balls #shout span {
+    width: 17.8vw; height: 17.8vw; box-shadow: var(--raise);
+    animation: ballDrop .9s cubic-bezier(.3, 1.45, .5, 1) backwards, bounce .55s ease-in-out 1.3s infinite alternate;
+    animation-delay: calc(var(--i) * 110ms), calc(1.3s + var(--i) * 110ms);
+  }
+  @keyframes ballDrop { from { transform: translateY(-95vh); } }
+
+  /* 4. Fireworks over a night sky, each letter glowing in its own colour */
+  #party.fireworks { background: #06080e; }
+  .fireworks #shout span {
+    color: #fff; color: color-mix(in srgb, var(--c), #fff 38%);
+    text-shadow: 0 0 .1em var(--c), 0 0 .3em var(--c);
+  }
 
   /* ---------- start screen ---------- */
   #splash {
@@ -329,13 +397,13 @@
     .switch { min-height: 52px; font-size: 16px; padding: 0 10px 0 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #call.pop, #party, #shout span, #splashWord .ball, #start { animation: none; }
+    #call.pop, #party, #shout span, #stripes i, #splashWord .ball, #start, #focus { animation: none !important; }
   }
 </style>
 </head>
 <body>
 <main id="app">
-  <section id="stage" aria-live="assertive">
+  <section id="stage" aria-live="assertive" role="button" aria-label="Mostrar em tela cheia">
     <div id="screen">
       <div id="word" aria-label="Bingo">
         <span class="ball B">B</span><span class="ball I">I</span><span class="ball N">N</span><span class="ball G">G</span><span class="ball O">O</span>
@@ -371,9 +439,17 @@
   </div>
 </div>
 
+<div id="focus" hidden>
+  <div id="focusFrame"><div id="focusScreen"><div id="focusCall"><span></span><span></span></div></div></div>
+  <div id="focusMeta"><span>Anteriores</span><span>Toque para voltar</span></div>
+  <div id="focusRecent"></div>
+</div>
+
 <div id="party" hidden>
+  <div id="stripes"><i class="B" style="--i:0"></i><i class="I" style="--i:1"></i><i class="N" style="--i:2"></i><i class="G" style="--i:3"></i><i class="O" style="--i:4"></i></div>
+  <canvas id="confettiBack" class="confetti"></canvas>
   <div id="shout" role="img" aria-label="Bingo!"></div>
-  <canvas id="confetti"></canvas>
+  <canvas id="confetti" class="confetti"></canvas>
   <div id="back">Toque para voltar ao jogo</div>
 </div>
 
@@ -384,7 +460,7 @@
   <div class="label">Som</div>
   <div id="switches">
     <button class="key switch" id="sfx" role="switch" data-sound="none"><span>Sons</span><span class="track"></span></button>
-    <button class="key switch" id="fanfare" role="switch" data-sound="none"><span>Fanfarra</span><span class="track"></span></button>
+    <button class="key switch" id="fanfare" role="switch" data-sound="none"><span>Música</span><span class="track"></span></button>
   </div>
   <div class="choices">
     <button class="key" id="menuNew" data-sound="open">Novo jogo</button>
@@ -545,6 +621,10 @@
         [880, 660, 523.25, 392].forEach((f, i) => tone(f * b, t + i * .055, .12, .2, 'triangle'));
         tone(196 * b, t + .24, .3, .25);
       },
+      pop(t) {
+        noise(t, .2, .035, 'highpass', rand(2500, 4500));
+        tone(rand(150, 220), t, .12, .04, 'sine', 70);
+      },
       boom(t) {
         noise(t, .5, .5, 'lowpass', rand(700, 1100));
         tone(rand(85, 100), t, .45, .6, 'sine', 40);
@@ -556,55 +636,75 @@
       effects[name](ac.currentTime + .005);
     }
 
-    // A brass note: two detuned saws through a filter that opens on the attack
-    function brass(freq, at, dur, vol, to) {
-      const lp = ac.createBiquadFilter(), g = ac.createGain();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(500, at);
-      lp.frequency.exponentialRampToValueAtTime(3400, at + .05);
-      lp.frequency.exponentialRampToValueAtTime(1300, at + dur);
-      g.gain.setValueAtTime(.0001, at);
-      g.gain.exponentialRampToValueAtTime(vol, at + .025);
-      g.gain.setValueAtTime(vol, at + dur * .75);
-      g.gain.exponentialRampToValueAtTime(.0001, at + dur);
-      for (const detune of [-7, 7]) {
-        const o = ac.createOscillator();
-        o.type = 'sawtooth';
-        o.frequency.value = freq;
-        o.detune.value = detune;
-        o.connect(lp);
-        o.start(at);
-        o.stop(at + dur + .03);
-      }
-      lp.connect(g).connect(to);
-    }
-
-    // Ta-ta-ta-TAAA, ta-ta, TAAAAA. The key and tempo shift a little every time.
-    function fanfare() {
+    // The winner's walk to the stage: a quiet loop that builds up four bars at a time
+    // (chords and a heartbeat, then bass and claps, then hats and an arpeggio, then a
+    // melody) and keeps going until the screen is closed. It stays well under the
+    // button sounds so the announcer can talk over it. Key and tempo vary each time.
+    const SONG_LEVEL = .2;
+    const CHORDS = [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]]; // I V vi IV
+    function song() {
       hush();
       if (!settings.fanfare || !ctx()) return;
-      const bus = ac.createGain();
-      bus.gain.value = .55;
-      bus.connect(out);
+      const bus = ac.createGain(), soft = ac.createBiquadFilter();
+      const t0 = ac.currentTime + .08;
+      bus.gain.setValueAtTime(.0001, t0);
+      bus.gain.exponentialRampToValueAtTime(SONG_LEVEL * .3, t0 + 1.5);
+      bus.gain.linearRampToValueAtTime(SONG_LEVEL, t0 + 24);
+      soft.type = 'lowpass';
+      soft.frequency.value = 5200;
+      bus.connect(soft).connect(out);
       fan = bus;
-      const t0 = ac.currentTime + .03;
-      const beat = rand(.94, 1.06);
-      const key = [-2, 0, 0, 2, 3][Math.floor(rand(0, 5))];
-      const hz = semis => 523.25 * 2 ** ((semis + key) / 12);
-      const at = s => t0 + s * beat;
-      [[-5, 0, .14], [0, .15, .14], [4, .30, .14], [7, .45, .32], [4, .80, .14], [7, .95, .14]]
-        .forEach(([n, s, d]) => brass(hz(n), at(s), d * beat, .5, bus));
-      [[12, .5], [7, .3], [4, .3], [0, .3], [-12, .4]].forEach(([n, v]) => brass(hz(n), at(1.1), 1.7, v, bus));
-      [0, .45, 1.1].forEach(s => tone(hz(-24) * 1.5, at(s), .4, .9, 'sine', hz(-24), bus)); // timpani
-      [12, 16, 19, 24, 19, 24, 28].forEach((n, i) => tone(hz(n), at(1.3 + i * .09), .3, .1, 'triangle', 0, bus));
+
+      const beat = 60 / rand(104, 114);
+      const key = [-3, -1, 0, 2][Math.floor(rand(0, 4))];
+      const hz = semis => 261.63 * 2 ** ((semis + key) / 12);
+      let bar = 0, next = t0;
+
+      const playBar = (n, t) => {
+        const chord = CHORDS[n % 4], level = Math.min(3, Math.floor(n / 4));
+        const at = beats => t + beats * beat;
+        chord.forEach(note => tone(hz(note), t, beat * 4, .2, 'triangle', 0, bus));
+        for (let b = 0; b < 4; b++) {
+          if (level > 0 || b % 2 === 0) tone(105, at(b), .18, .55, 'sine', 45, bus);            // heartbeat
+          if (level > 0) {
+            tone(hz(chord[0] - 24), at(b), beat * .9, .4, 'triangle', 0, bus);                  // bass
+            tone(hz(chord[0] - 24), at(b + .5), beat * .4, .22, 'triangle', 0, bus);
+            if (b % 2) noise(at(b), .1, .16, 'bandpass', 1500, bus);                            // clap
+          }
+          if (level > 1) {
+            noise(at(b + .5), .04, .06, 'highpass', 7000, bus);                                 // hat
+            [0, 1, 2, 1].forEach((i, k) => {
+              if (k % 2 === b % 2) tone(hz(chord[i] + 12), at(b + (k % 2) * .5), beat * .45, .1, 'triangle', 0, bus);
+            });
+          }
+        }
+        if (level > 2) {
+          [0, 1.5, 2.5, 3].forEach(b => {
+            const note = chord[Math.floor(rand(0, 3))] + 24;
+            tone(hz(note), at(b), beat * .8, .1, 'sine', 0, bus);
+          });
+        }
+        // A little roll into each new layer
+        if (n < 12 && n % 4 === 3) for (let k = 0; k < 4; k++) noise(at(3 + k / 4), .06, .05 + k * .03, 'bandpass', 2200, bus);
+      };
+
+      const fill = () => {
+        if (fan !== bus) { clearInterval(timer); return; }
+        while (next < ac.currentTime + .5) { playBar(bar++, next); next += beat * 4; }
+      };
+      const timer = setInterval(fill, 120);
+      fill();
     }
     function hush() {
       if (!fan || !ac) return;
-      fan.gain.setTargetAtTime(0, ac.currentTime, .05);
+      const now = ac.currentTime;
+      if (fan.gain.cancelAndHoldAtTime) fan.gain.cancelAndHoldAtTime(now);
+      else fan.gain.cancelScheduledValues(now);
+      fan.gain.setTargetAtTime(0, now, .12);
       fan = null;
     }
 
-    return { play, fanfare, hush, wake: ctx };
+    return { play, song, hush, wake: ctx };
   })();
 
   // Every button makes the key-down tick the moment it's touched, then its own sound
@@ -668,6 +768,7 @@
     $('bingo').hidden = !started;
     $('meta').hidden = $('recent').hidden = !started;
     $('undo').disabled = $('menuNew').disabled = !started;
+    renderFocus();
   }
 
   function tapCell(n) {
@@ -723,18 +824,66 @@
     sound.play(settings.fanfare ? 'on' : 'off');
   });
 
-  // ---------- bingo! ----------
-  [...'BINGO!'].forEach((ch, i) => {
-    const s = document.createElement('span');
-    s.textContent = ch;
-    s.style.setProperty('--i', i);
-    $('shout').append(s);
+  // ---------- full-screen number ----------
+  // Touching the display shows the current number across the whole screen,
+  // with the nine before it underneath. Touching again goes back to the board.
+  for (let i = 0; i < 9; i++) {
+    const chip = document.createElement('div');
+    chip.append(document.createElement('span'), document.createElement('span'));
+    $('focusRecent').append(chip);
+  }
+  function renderFocus() {
+    const last = called.at(-1);
+    if (last === undefined) { $('focus').hidden = true; return; }
+    $('focusScreen').className = letterOf(last);
+    $('focusCall').children[0].textContent = letterOf(last);
+    $('focusCall').children[1].textContent = last;
+    const before = called.slice(0, -1).slice(-9).reverse();
+    [...$('focusRecent').children].forEach((chip, i) => {
+      const n = before[i];
+      chip.className = n ? 'filled ' + letterOf(n) : '';
+      chip.children[0].textContent = n ? letterOf(n) : '';
+      chip.children[1].textContent = n || '';
+    });
+  }
+  $('stage').addEventListener('click', () => {
+    if (!called.length) return;
+    sound.play('open');
+    $('focus').hidden = false;
+  });
+  $('focus').addEventListener('click', () => {
+    sound.play('close');
+    $('focus').hidden = true;
   });
 
+  // ---------- bingo! ----------
+  // Four celebrations take turns, so each win looks different from the last.
+  const PARTY_STYLES = ['flood', 'bands', 'balls', 'fireworks'];
+  const SPARK_COLOURS = ['#ffd23f', '#ff5a6e', '#5aa9ff', '#6fe39a', '#d08bff', '#ffffff'];
   const MAX_PIECES = 900;
-  const party = { on: false, since: 0, frame: 0, pieces: [], colours: [] };
+  const party = { on: false, since: 0, frame: 0, pieces: [], colours: [], style: 'flood' };
 
-  // angle in degrees, 0 = right, -90 = up. Speeds scale with the screen.
+  function nextPartyStyle() {
+    let i = 0;
+    try {
+      i = (parseInt(localStorage.getItem('bingo-party'), 10) || 0) % PARTY_STYLES.length;
+      localStorage.setItem('bingo-party', i + 1);
+    } catch {}
+    return PARTY_STYLES[i];
+  }
+
+  function buildShout(style) {
+    const word = style === 'bands' || style === 'balls' ? 'BINGO' : 'BINGO!';
+    $('shout').replaceChildren(...[...word].map((ch, i) => {
+      const s = document.createElement('span');
+      s.textContent = ch;
+      s.className = (LETTERS[i] || 'O') + (style === 'balls' ? ' ball' : '');
+      s.style.setProperty('--i', i);
+      return s;
+    }));
+  }
+
+  // Confetti. angle in degrees, 0 = right, -90 = up. Speeds scale with the screen.
   function explode(x, y, count, angle, spread, power) {
     const unit = Math.max(innerWidth, innerHeight);
     for (let i = 0; i < count && party.pieces.length < MAX_PIECES; i++) {
@@ -744,9 +893,24 @@
         x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
         w: unit * rand(.010, .020), h: unit * rand(.007, .013),
         turn: rand(0, 6.3), spin: rand(-7, 7), flip: rand(0, 6.3), flipSpeed: rand(4, 11),
-        round: Math.random() < .25, colour: party.colours[Math.floor(rand(0, party.colours.length))],
+        front: Math.random() < .2, round: Math.random() < .25, colour: party.colours[Math.floor(rand(0, party.colours.length))],
       });
     }
+  }
+
+  // One firework: a ring of sparks in a single colour that fade as they fall.
+  function sparkle(x, y, count) {
+    const unit = Math.max(innerWidth, innerHeight);
+    const colour = SPARK_COLOURS[Math.floor(rand(0, SPARK_COLOURS.length))];
+    const power = rand(.28, .5);
+    for (let i = 0; i < count && party.pieces.length < MAX_PIECES; i++) {
+      const a = rand(0, Math.PI * 2), v = unit * power * rand(.35, 1);
+      party.pieces.push({
+        spark: true, front: Math.random() < .2, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        age: 0, life: rand(1, 1.8), colour: Math.random() < .15 ? '#ffffff' : colour,
+      });
+    }
+    sound.play('pop');
   }
 
   function startParty() {
@@ -754,13 +918,18 @@
     party.on = true;
     party.since = performance.now();
     party.pieces = [];
+    party.style = nextPartyStyle();
     const style = getComputedStyle(document.documentElement);
-    party.colours = ['--cB', '--cI', '--cN', '--cG'].map(v => style.getPropertyValue(v).trim()).concat('#ffffff');
+    party.colours = party.style === 'bands'
+      ? ['#ffffff', '#14161a']
+      : ['--cB', '--cI', '--cN', '--cG'].map(v => style.getPropertyValue(v).trim()).concat('#ffffff');
+    buildShout(party.style);
+    $('party').className = party.style;
     $('party').hidden = false;
     sound.play('boom');
-    sound.fanfare();
+    sound.song();
 
-    const canvas = $('confetti'), ctx = canvas.getContext('2d');
+    const layers = [$('confettiBack'), $('confetti')].map(canvas => ({ canvas, ctx: canvas.getContext('2d') }));
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let last = party.since, nextBurst = 0, first = true;
 
@@ -768,15 +937,28 @@
       if (!party.on) return;
       const W = innerWidth, H = innerHeight, unit = Math.max(W, H);
       const scale = Math.min(devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.round(W * scale) || canvas.height !== Math.round(H * scale)) {
-        canvas.width = Math.round(W * scale);
-        canvas.height = Math.round(H * scale);
+      for (const { canvas, ctx } of layers) {
+        if (canvas.width !== Math.round(W * scale) || canvas.height !== Math.round(H * scale)) {
+          canvas.width = Math.round(W * scale);
+          canvas.height = Math.round(H * scale);
+        }
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.lineCap = 'round';
+        ctx.lineWidth = unit * .0045;
       }
       const dt = Math.min((now - last) / 1000, .05);
       last = now;
 
       if (calm) {
         if (now >= nextBurst) { explode(rand(0, W), -20, 2, 90, 20, .1); nextBurst = now + 120; }
+      } else if (party.style === 'fireworks') {
+        if (now >= nextBurst) {
+          sparkle(rand(.12, .88) * W, rand(.1, .6) * H, first ? 150 : 95);
+          if (first) { sparkle(.2 * W, .3 * H, 110); sparkle(.8 * W, .3 * H, 110); }
+          first = false;
+          nextBurst = now + rand(300, 650);
+        }
       } else if (first) {
         first = false;
         explode(W / 2, H / 2, 260, 0, 180, 1.5);
@@ -794,10 +976,25 @@
         nextBurst = now + (big ? 650 : 1300);
       }
 
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.clearRect(0, 0, W, H);
       const drag = Math.exp(-2.2 * dt);
       party.pieces = party.pieces.filter(p => {
+        const ctx = layers[p.front ? 1 : 0].ctx;
+        if (p.spark) {
+          p.age += dt;
+          if (p.age >= p.life) return false;
+          p.vx *= drag;
+          p.vy = p.vy * drag + unit * .16 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          ctx.globalAlpha = 1 - p.age / p.life;
+          ctx.strokeStyle = p.colour;
+          ctx.beginPath();
+          ctx.moveTo(p.x - p.vx * .045, p.y - p.vy * .045);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          return true;
+        }
         p.vx *= drag;
         p.vy = p.vy * drag + unit * .75 * dt;
         p.x += p.vx * dt;

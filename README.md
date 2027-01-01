@@ -22,4 +22,4 @@ Draw numbers with your own machine or cage. The app shows them; it doesn't pick 
 
 ## Code
 
-Everything is in `index.html`, with no build step. `sw.js` handles offline use; change its cache version with each release. The font is Roboto Slab, from Google Fonts. Pushing to `main` publishes the site through GitHub Pages.
+Everything is in `index.html`, with no build step. `sw.js` handles offline use; change its cache version with each release. The font is Atkinson Hyperlegible Next, from Google Fonts. Pushing to `main` publishes the site through GitHub Pages.

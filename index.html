@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="classico">
 <head>
 <meta charset="utf-8">
 <title>Bingo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="Painel de bingo para tablet ligado a um projetor.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#e9e9e4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bingo">
@@ -13,31 +13,80 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<script>
+  // Apply the saved theme before the first paint
+  try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('bingo-settings')).theme || 'classico'; } catch {}
+</script>
 <style>
   /* Atkinson Hyperlegible Next (Google Fonts), drawn for low vision: barred I, slashed 0. */
   @font-face {
     font-family: "Atkinson Hyperlegible Next"; src: url("atkinson-hyperlegible-next.woff2") format("woff2");
     font-weight: 200 800; font-display: block;
   }
+
+  /* ---------- themes ----------
+     --bg housing, --key raised surfaces, --well recessed surfaces,
+     --hi / --lo the light and shadow sides, --edge an outline for themes where shadows can't show.
+     --cB…--cO are the letter colours, --oB…--oO the text colour that reads on each. */
+  [data-theme="classico"] {
+    --bg: #e9e9e4; --key: #f0f0eb; --well: #dcdcd6; --ink: #1b1c1e; --quiet: #5b5f66;
+    --hi: #ffffff; --lo: #b9bab2; --edge: transparent; --accent: #f0641e; --on-accent: #1b1c1e;
+    --cB: #0057d9; --oB: #fff; --cI: #d0021b; --oI: #fff; --cN: #7a1fa2; --oN: #fff;
+    --cG: #007a3d; --oG: #fff; --cO: #ffae00; --oO: #14161a;
+  }
+  [data-theme="areia"] {
+    --bg: #e6dccb; --key: #eee5d5; --well: #d8ccb8; --ink: #2a2118; --quiet: #685b4b;
+    --hi: #fbf4e6; --lo: #bdae95; --edge: transparent; --accent: #b93d25; --on-accent: #fff;
+    --cB: #0057d9; --oB: #fff; --cI: #d0021b; --oI: #fff; --cN: #7a1fa2; --oN: #fff;
+    --cG: #007a3d; --oG: #fff; --cO: #ffae00; --oO: #14161a;
+  }
+  [data-theme="grafite"] {
+    --bg: #2b2d31; --key: #33363b; --well: #222428; --ink: #f2f2ee; --quiet: #adb1b9;
+    --hi: #41444b; --lo: #17181a; --edge: transparent; --accent: #ff7a2f; --on-accent: #1b1c1e;
+    --cB: #2f7bff; --oB: #fff; --cI: #ee2f45; --oI: #fff; --cN: #a24bd6; --oN: #fff;
+    --cG: #0f9d55; --oG: #fff; --cO: #ffb81c; --oO: #14161a;
+  }
+  [data-theme="meia-noite"] {
+    --bg: #1a2238; --key: #212b47; --well: #131a2c; --ink: #eef2ff; --quiet: #a3afcc;
+    --hi: #2c3960; --lo: #0b101d; --edge: transparent; --accent: #ffd23f; --on-accent: #14161a;
+    --cB: #2f7bff; --oB: #fff; --cI: #ee2f45; --oI: #fff; --cN: #a24bd6; --oN: #fff;
+    --cG: #0f9d55; --oG: #fff; --cO: #ffb81c; --oO: #14161a;
+  }
+  /* Okabe-Ito palette: stays distinguishable with red-green and blue-yellow colour blindness. */
+  [data-theme="daltonico"] {
+    --bg: #ececec; --key: #f4f4f4; --well: #dedede; --ink: #111111; --quiet: #505050;
+    --hi: #ffffff; --lo: #bbbbbb; --edge: transparent; --accent: #111111; --on-accent: #fff;
+    --cB: #0072b2; --oB: #fff; --cI: #d55e00; --oI: #111; --cN: #cc79a7; --oN: #111;
+    --cG: #009e73; --oG: #111; --cO: #f0e442; --oO: #111;
+  }
+  [data-theme="contraste"] {
+    --bg: #000000; --key: #141414; --well: #000000; --ink: #ffffff; --quiet: #d6d6d6;
+    --hi: #2c2c2c; --lo: #000000; --edge: #6a6a6a; --accent: #ffffff; --on-accent: #000;
+    --cB: #56b4e9; --oB: #000; --cI: #d55e00; --oI: #000; --cN: #cc79a7; --oN: #000;
+    --cG: #009e73; --oG: #000; --cO: #f0e442; --oO: #000;
+  }
+  [data-theme] {
+    --raise: 6px 6px 14px var(--lo), -6px -6px 14px var(--hi);
+    --raise-s: 2px 2px 5px var(--lo), -2px -2px 5px var(--hi);
+    --sink: inset 4px 4px 9px var(--lo), inset -4px -4px 9px var(--hi);
+    --sink-s: inset 2px 2px 4px var(--lo), inset -2px -2px 4px var(--hi);
+    --lit: inset 2px 2px 5px rgb(0 0 0 / .32), inset -1px -1px 2px rgb(255 255 255 / .22);
+  }
+  .B { --c: var(--cB); --on: var(--oB); }
+  .I { --c: var(--cI); --on: var(--oI); }
+  .N { --c: var(--cN); --on: var(--oN); }
+  .G { --c: var(--cG); --on: var(--oG); }
+  .O { --c: var(--cO); --on: var(--oO); }
+
   :root {
-    --ink: #14161a;
-    --quiet: #6a6f78;
-    --line: #c9cdd4;
     --gap: 6px;
     --cell-h: min(6vw, 8.6vh);
     --cell-h: min(6vw, 8.6dvh);
   }
-  /* One colour per letter; --on is the text colour that reads on top of it. */
-  .B { --c: #0057d9; --on: #fff; }
-  .I { --c: #d0021b; --on: #fff; }
-  .N { --c: #7a1fa2; --on: #fff; }
-  .G { --c: #007a3d; --on: #fff; }
-  .O { --c: #ffae00; --on: #14161a; }
-
   * { box-sizing: border-box; margin: 0; }
   html, body {
     position: fixed; inset: 0; overflow: hidden;
-    background: #fff; color: var(--ink);
+    background: var(--bg); color: var(--ink);
     font-family: "Atkinson Hyperlegible Next", Verdana, sans-serif;
     font-weight: 800;
     font-variant-numeric: lining-nums;
@@ -51,24 +100,43 @@
     font: inherit; color: inherit; border: 0; padding: 0; background: none;
     touch-action: manipulation; -webkit-user-select: none; user-select: none;
   }
-  button:focus-visible { outline: 5px solid var(--ink); outline-offset: 3px; }
+  button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
   [hidden] { display: none !important; }
+
+  /* A key: raised at rest, sinks under the finger, springs back a little slower. */
+  .key {
+    background: var(--key); color: var(--ink);
+    border: 2px solid var(--edge); box-shadow: var(--raise);
+    transition: box-shadow .16s ease-out, transform .16s ease-out;
+  }
+  .key:active:not(:disabled) { box-shadow: var(--sink); transform: translateY(2px) scale(.985); transition-duration: .03s; }
+  .key:disabled { color: var(--quiet); opacity: .55; box-shadow: var(--raise-s); }
+  .key.accent { background: var(--accent); color: var(--on-accent); }
+  .key.accent:active { box-shadow: var(--lit); }
 
   #app {
     height: 100%;
-    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
-             max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    display: grid; gap: 14px;
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+             max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    display: grid; gap: 16px;
     grid-template-columns: minmax(0, 1fr) 26vw;
     grid-template-rows: minmax(0, 1fr) auto;
   }
 
-  /* ---------- current number ---------- */
+  /* ---------- display ---------- */
   #stage {
-    container-type: size;
-    position: relative; overflow: hidden; border-radius: 28px;
-    background: var(--c, #eef0f3); color: var(--on, var(--ink));
+    border-radius: 30px; padding: 9px; min-height: 0;
+    background: var(--well); border: 2px solid var(--edge); box-shadow: var(--sink);
+  }
+  #screen {
+    container-type: size; height: 100%;
+    position: relative; overflow: hidden; border-radius: 22px;
+    background: var(--c, transparent); color: var(--on, var(--ink));
     display: grid; place-items: center;
+  }
+  #screen.on {
+    background-image: linear-gradient(180deg, rgb(255 255 255 / .13), rgb(255 255 255 / 0) 45%);
+    box-shadow: inset 0 2px 7px rgb(0 0 0 / .28);
   }
   #call {
     display: flex; align-items: baseline; gap: .26em;
@@ -78,33 +146,34 @@
   #call.pop { animation: pop .45s cubic-bezier(.16, 1, .3, 1); }
   @keyframes pop { from { transform: scale(.6); opacity: 0; } }
 
-  #word { display: flex; gap: 1.5cqw; }
-  #word span {
-    width: 17cqw; height: 17cqw; border-radius: 50%;
-    display: grid; place-items: center;
+  .ball {
+    border-radius: 50%; display: grid; place-items: center; line-height: 1;
     background: var(--c); color: var(--on);
-    font-size: 11.5cqw; line-height: 1;
+    background-image: radial-gradient(circle at 32% 26%, rgb(255 255 255 / .5), rgb(255 255 255 / 0) 46%),
+                      radial-gradient(circle at 70% 80%, rgb(0 0 0 / .22), rgb(0 0 0 / 0) 60%);
   }
+  #word { display: flex; gap: 1.6cqw; }
+  #word .ball { width: 17cqw; height: 17cqw; font-size: 11.5cqw; box-shadow: var(--raise); }
 
   /* ---------- side panel ---------- */
-  #side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-  #meta { display: flex; justify-content: space-between; font-size: 20px; color: var(--quiet); }
-  #recent { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  #recent div {
-    container-type: size; border-radius: 14px; background: #eef0f3;
-    display: grid; place-items: center;
+  #side { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  #meta {
+    display: flex; justify-content: space-between; padding: 0 4px;
+    font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--quiet);
   }
-  #recent .filled { background: var(--c); color: var(--on); }
+  #recent { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  #recent div {
+    container-type: size; border-radius: 14px; display: grid; place-items: center;
+    background: var(--well); border: 2px solid var(--edge); box-shadow: var(--sink-s);
+  }
+  #recent .filled { background: var(--c); color: var(--on); box-shadow: var(--raise-s); }
   #recent span { font-size: min(96cqh, 34cqw); line-height: 1; white-space: nowrap; }
-  #hint { flex: 1; display: grid; place-items: center; text-wrap: balance; font-size: 32px; line-height: 1.2; text-align: center; padding: 8px 0; }
-  #tools { flex: none; display: flex; justify-content: center; gap: 8px; height: 76px; }
-  #tools button { border-radius: 16px; }
-  #bingo { flex: 1; background: var(--ink); color: #fff; font-size: min(3.5vw, 46px); line-height: 1; }
-  #bingo:active { transform: scale(.97); }
-  .icon { flex: none; width: 60px; border: 3px solid var(--line); display: grid; place-items: center; }
-  .icon svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  .icon:active { background: #eef0f3; }
-  .icon:disabled { color: #a4a9b1; }
+  #hint { flex: 1; display: grid; place-items: center; text-wrap: balance; font-size: 30px; line-height: 1.2; text-align: center; padding: 8px 0; }
+  #tools { flex: none; display: flex; justify-content: center; gap: 12px; height: 76px; }
+  #tools button { border-radius: 18px; }
+  #bingo { flex: 1; font-size: min(3.4vw, 44px); line-height: 1; letter-spacing: .02em; }
+  .icon { flex: none; width: 62px; display: grid; place-items: center; }
+  .icon svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
   /* ---------- board ---------- */
   #board { grid-column: 1 / -1; display: grid; gap: var(--gap); }
@@ -116,20 +185,23 @@
     height: var(--cell-h); display: grid; place-items: center; line-height: 1; padding: 0;
     font-size: min(calc(var(--cell-h) * .74), 4vw); letter-spacing: -.03em;
   }
-  .row .head {
-    width: var(--cell-h); border-radius: 50%;
-    background: var(--c); color: var(--on);
+  .row .head { width: var(--cell-h); box-shadow: var(--raise-s); }
+  .cell {
+    border-radius: 11px; font-weight: 600;
+    background: var(--key); color: var(--quiet);
+    border: 2px solid var(--edge); box-shadow: var(--raise-s);
+    transition: box-shadow .16s ease-out, transform .16s ease-out;
   }
-  .cell { border-radius: 10px; background: #f1f2f5; color: var(--quiet); font-weight: 600; }
-  .cell.called { background: var(--c); color: var(--on); font-weight: 700; }
-  .cell.latest { outline: 5px solid var(--ink); outline-offset: -1px; z-index: 1; }
-  .cell:not(.called):active { background: var(--line); }
+  .cell:active { box-shadow: var(--sink-s); transform: translateY(1px) scale(.97); transition-duration: .03s; }
+  /* A called number stays pressed in, lit in its letter's colour. */
+  .cell.called { background: var(--c); color: var(--on); font-weight: 700; border-color: transparent; box-shadow: var(--lit); }
+  .cell.latest { outline: 4px solid var(--ink); outline-offset: 1px; z-index: 1; }
 
   /* ---------- bingo! ---------- */
   #party {
     position: fixed; inset: 0; z-index: 10; overflow: hidden;
     display: grid; place-items: center;
-    background: #ffae00; color: var(--ink);
+    background: var(--cO); color: var(--oO);
     animation: flood .3s ease-out;
   }
   #shout { display: flex; font-size: 25.5vw; line-height: 1; letter-spacing: -.01em; }
@@ -145,18 +217,51 @@
 
   /* ---------- dialogs ---------- */
   dialog {
-    margin: auto; border: 0; border-radius: 28px; padding: 36px;
-    width: min(760px, 92vw); color: var(--ink); background: #fff; text-align: center;
+    margin: auto; border: 2px solid var(--edge); border-radius: 30px; padding: 34px;
+    width: min(780px, 92vw); color: var(--ink); background: var(--bg); text-align: center;
+    box-shadow: 0 30px 80px rgb(0 0 0 / .45);
   }
   dialog:focus { outline: none; }
-  dialog::backdrop { background: rgb(20 22 26 / .7); }
-  dialog h2 { font-size: 44px; line-height: 1.1; text-wrap: balance; }
-  dialog p { font-size: 22px; font-weight: 600; line-height: 1.35; margin-top: 10px; text-wrap: balance; }
-  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 28px; }
-  .choices button { min-height: 96px; padding: 16px; border-radius: 20px; font-size: 28px; line-height: 1.15; }
-  .solid { background: var(--ink); color: #fff; }
-  .plain { border: 3px solid var(--line); }
-  dialog button:active { transform: scale(.98); }
+  dialog::backdrop { background: rgb(10 11 13 / .62); }
+  dialog h2 { font-size: 42px; line-height: 1.1; text-wrap: balance; }
+  dialog p { font-size: 22px; font-weight: 600; line-height: 1.35; margin-top: 10px; text-wrap: balance; color: var(--quiet); }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
+  .choices button { min-height: 88px; padding: 14px; border-radius: 20px; font-size: 27px; line-height: 1.15; }
+
+  .label { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); text-align: left; margin: 22px 4px 12px; }
+  #themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .swatch {
+    border-radius: 18px; padding: 12px 14px; min-height: 84px; text-align: left;
+    background: var(--bg); color: var(--ink);
+    border: 3px solid var(--edge); box-shadow: 4px 4px 10px rgb(0 0 0 / .25);
+    display: grid; gap: 10px; align-content: center; font-size: 21px; line-height: 1;
+    transition: transform .16s ease-out;
+  }
+  .swatch:active { transform: scale(.96); transition-duration: .03s; }
+  .swatch[aria-pressed="true"] { border-color: var(--ink); }
+  .swatch[aria-pressed="true"] b::after { content: " ✓"; }
+  .swatch b { font-weight: 800; }
+  .swatch i { display: flex; gap: 6px; }
+  .swatch i span { width: 22px; height: 22px; border-radius: 50%; background: var(--c); }
+
+  #switches { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .switch {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 76px; padding: 0 18px 0 22px; border-radius: 20px; font-size: 24px; text-align: left;
+  }
+  /* The slider: a recessed track, a raised knob, a lamp that lights when on. */
+  .track {
+    flex: none; position: relative; width: 84px; height: 44px; border-radius: 22px;
+    background: var(--well); box-shadow: var(--sink-s); border: 2px solid var(--edge);
+    transition: background .18s;
+  }
+  .track::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--key); box-shadow: 2px 2px 5px rgb(0 0 0 / .35); border: 2px solid var(--edge);
+    transition: transform .18s cubic-bezier(.3, 1.4, .5, 1);
+  }
+  [aria-checked="true"] .track { background: var(--cG); }
+  [aria-checked="true"] .track::after { transform: translateX(40px); }
 
   @media (orientation: portrait) {
     #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr) auto; }
@@ -166,16 +271,23 @@
     #app { gap: 8px; }
     :root { --gap: 3px; }
     .cell { border-radius: 5px; }
-    #meta { font-size: 14px; }
+    #stage { padding: 5px; border-radius: 18px; }
+    #screen { border-radius: 13px; }
+    #meta, .label { font-size: 11px; }
     #tools { height: 50px; }
     #bingo { font-size: 24px; }
     .icon { width: 50px; }
     #hint { font-size: 15px; }
-    dialog { padding: 20px; }
-    dialog h2 { font-size: 28px; }
-    dialog p { font-size: 17px; }
-    .choices { margin-top: 16px; }
-    .choices button { font-size: 20px; min-height: 64px; }
+    dialog { padding: 18px; }
+    dialog h2 { font-size: 26px; }
+    dialog p { font-size: 16px; }
+    .choices { margin-top: 14px; gap: 10px; }
+    .choices button { font-size: 19px; min-height: 56px; }
+    .label { margin: 12px 4px 8px; }
+    #themes, #switches { gap: 8px; }
+    .swatch { min-height: 56px; font-size: 14px; padding: 8px; gap: 6px; }
+    .swatch i span { width: 12px; height: 12px; }
+    .switch { min-height: 52px; font-size: 16px; padding: 0 10px 0 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
     #call.pop, #party, #shout span { animation: none; }
@@ -185,10 +297,12 @@
 <body>
 <main id="app">
   <section id="stage" aria-live="assertive">
-    <div id="word" aria-label="Bingo">
-      <span class="B">B</span><span class="I">I</span><span class="N">N</span><span class="G">G</span><span class="O">O</span>
+    <div id="screen">
+      <div id="word" aria-label="Bingo">
+        <span class="ball B">B</span><span class="ball I">I</span><span class="ball N">N</span><span class="ball G">G</span><span class="ball O">O</span>
+      </div>
+      <div id="call" hidden><span class="letter"></span><span class="number"></span></div>
     </div>
-    <div id="call" hidden><span class="letter"></span><span class="number"></span></div>
   </section>
 
   <aside id="side">
@@ -196,9 +310,9 @@
     <div id="recent"><div><span></span></div><div><span></span></div><div><span></span></div></div>
     <div id="hint">Toque no primeiro número sorteado</div>
     <div id="tools">
-      <button id="undo" class="icon" aria-label="Desfazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 9l5 5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-      <button id="bingo">BINGO!</button>
-      <button id="new" class="icon" aria-label="Novo jogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
+      <button id="undo" class="key icon" data-sound="none" aria-label="Desfazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 9l5 5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button id="bingo" class="key accent" data-sound="none">BINGO!</button>
+      <button id="menu" class="key icon" data-sound="open" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
   </aside>
 
@@ -211,12 +325,27 @@
   <div id="back">Toque para voltar ao jogo</div>
 </div>
 
+<dialog id="menuDialog" autofocus>
+  <h2>Menu</h2>
+  <div class="label">Tema</div>
+  <div id="themes"></div>
+  <div class="label">Som</div>
+  <div id="switches">
+    <button class="key switch" id="sfx" role="switch" data-sound="none"><span>Sons</span><span class="track"></span></button>
+    <button class="key switch" id="fanfare" role="switch" data-sound="none"><span>Fanfarra</span><span class="track"></span></button>
+  </div>
+  <div class="choices">
+    <button class="key" id="menuNew" data-sound="open">Novo jogo</button>
+    <button class="key accent" id="menuClose" data-sound="close">Fechar</button>
+  </div>
+</dialog>
+
 <dialog id="newDialog" autofocus>
   <h2>Começar um novo jogo?</h2>
   <p>Todos os números marcados serão apagados.</p>
   <div class="choices">
-    <button class="plain" id="newNo">Continuar este</button>
-    <button class="solid" id="newYes">Novo jogo</button>
+    <button class="key" id="newNo" data-sound="close">Continuar este</button>
+    <button class="key accent" id="newYes" data-sound="reset">Novo jogo</button>
   </div>
 </dialog>
 
@@ -224,17 +353,22 @@
   <h2 id="removeTitle"></h2>
   <p>Ele será apagado do painel.</p>
   <div class="choices">
-    <button class="plain" id="removeNo">Manter</button>
-    <button class="solid" id="removeYes">Desmarcar</button>
+    <button class="key" id="removeNo" data-sound="close">Manter</button>
+    <button class="key accent" id="removeYes" data-sound="undo">Desmarcar</button>
   </div>
 </dialog>
 
 <script>
 (() => {
-  const LETTERS = 'BINGO', TOTAL = 75, KEY = 'bingo-called';
+  const LETTERS = 'BINGO', TOTAL = 75, KEY = 'bingo-called', SETTINGS_KEY = 'bingo-settings';
   const COOLDOWN = 600; // ms after a tap in which a repeat on the same number is ignored
+  const THEMES = [
+    ['classico', 'Clássico'], ['areia', 'Areia'], ['daltonico', 'Daltônico'],
+    ['grafite', 'Grafite'], ['meia-noite', 'Meia-noite'], ['contraste', 'Alto contraste'],
+  ];
   const $ = id => document.getElementById(id);
   const letterOf = n => LETTERS[Math.floor((n - 1) / 15)];
+  const rand = (a, b) => a + Math.random() * (b - a);
 
   let called = load(); // numbers in the order they came out of the machine
   let removing = null;
@@ -256,12 +390,184 @@
     render(pop);
   }
 
+  // ---------- settings ----------
+  const settings = { theme: 'classico', sfx: true, fanfare: true };
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+    if (THEMES.some(([id]) => id === saved.theme)) settings.theme = saved.theme;
+    if (typeof saved.sfx === 'boolean') settings.sfx = saved.sfx;
+    if (typeof saved.fanfare === 'boolean') settings.fanfare = saved.fanfare;
+  } catch {}
+
+  function applySettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
+    document.documentElement.dataset.theme = settings.theme;
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    document.querySelector('meta[name="theme-color"]').content = bg;
+    for (const b of $('themes').children) b.setAttribute('aria-pressed', b.dataset.theme === settings.theme);
+    $('sfx').setAttribute('aria-checked', settings.sfx);
+    $('fanfare').setAttribute('aria-checked', settings.fanfare);
+  }
+
+  // ---------- sound ----------
+  // Everything is synthesised, so there are no audio files to load. Each effect is
+  // nudged in pitch and timing every time it plays, so no two presses sound identical.
+  const sound = (() => {
+    let ac = null, out = null, hiss = null, lastNote = -1, fan = null;
+
+    function ctx() {
+      if (!ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ac = new AC();
+        out = ac.createDynamicsCompressor();
+        out.connect(ac.destination);
+        hiss = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate);
+        const data = hiss.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        // Play even when the iPad is set to silent
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+      }
+      if (ac.state !== 'running') ac.resume().catch(() => {});
+      return ac;
+    }
+
+    function envelope(at, dur, vol, to) {
+      const g = ac.createGain();
+      g.gain.setValueAtTime(.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol, at + .006);
+      g.gain.exponentialRampToValueAtTime(.0001, at + dur);
+      g.connect(to || out);
+      return g;
+    }
+    function tone(freq, at, dur, vol, type = 'sine', slideTo = 0, to) {
+      const o = ac.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, at);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, at + dur);
+      o.connect(envelope(at, dur, vol, to));
+      o.start(at);
+      o.stop(at + dur + .03);
+    }
+    function noise(at, dur, vol, kind, freq, to) {
+      const src = ac.createBufferSource(), f = ac.createBiquadFilter();
+      src.buffer = hiss;
+      f.type = kind;
+      f.frequency.value = freq;
+      src.connect(f).connect(envelope(at, dur, vol, to));
+      src.start(at, rand(0, .3), dur + .03);
+    }
+    const bend = () => 2 ** (rand(-30, 30) / 1200); // up to 30 cents either way
+
+    const effects = {
+      // The mechanical part of a key going down
+      press(t) {
+        noise(t, .03, .16, 'bandpass', rand(1700, 2700));
+        tone(rand(115, 150), t, .05, .2);
+      },
+      // A number: two soft notes from a pentatonic scale, never the same as last time
+      tap(t) {
+        const scale = [523.25, 587.33, 659.25, 783.99, 880];
+        let i;
+        do i = Math.floor(rand(0, scale.length)); while (i === lastNote);
+        lastNote = i;
+        const f = scale[i] * bend();
+        tone(f, t, .17, .26, 'triangle');
+        tone(f * 2, t + rand(.035, .06), .15, .12);
+      },
+      undo(t) { const f = rand(600, 690); tone(f, t, .2, .24, 'triangle', f * .55); },
+      open(t) { const b = bend(); tone(440 * b, t, .09, .2, 'triangle'); tone(660 * b, t + rand(.05, .07), .13, .2, 'triangle'); },
+      close(t) { const b = bend(); tone(660 * b, t, .09, .2, 'triangle'); tone(440 * b, t + rand(.05, .07), .13, .2, 'triangle'); },
+      on(t) { const b = bend(); tone(880 * b, t, .07, .2); tone(1320 * b, t + .055, .12, .2); },
+      off(t) { const b = bend(); tone(660 * b, t, .07, .2); tone(440 * b, t + .055, .12, .2); },
+      theme(t) {
+        const root = [392, 440, 523.25][Math.floor(rand(0, 3))] * bend();
+        [1, 1.25, 1.5].forEach((m, i) => tone(root * m, t + i * rand(.045, .06), .16, .18, 'triangle'));
+      },
+      reset(t) {
+        const b = bend();
+        [880, 660, 523.25, 392].forEach((f, i) => tone(f * b, t + i * .055, .12, .2, 'triangle'));
+        tone(196 * b, t + .24, .3, .25);
+      },
+      boom(t) {
+        noise(t, .5, .5, 'lowpass', rand(700, 1100));
+        tone(rand(85, 100), t, .45, .6, 'sine', 40);
+      },
+    };
+
+    function play(name) {
+      if (!settings.sfx || !effects[name] || !ctx()) return;
+      effects[name](ac.currentTime + .005);
+    }
+
+    // A brass note: two detuned saws through a filter that opens on the attack
+    function brass(freq, at, dur, vol, to) {
+      const lp = ac.createBiquadFilter(), g = ac.createGain();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(500, at);
+      lp.frequency.exponentialRampToValueAtTime(3400, at + .05);
+      lp.frequency.exponentialRampToValueAtTime(1300, at + dur);
+      g.gain.setValueAtTime(.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol, at + .025);
+      g.gain.setValueAtTime(vol, at + dur * .75);
+      g.gain.exponentialRampToValueAtTime(.0001, at + dur);
+      for (const detune of [-7, 7]) {
+        const o = ac.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.value = freq;
+        o.detune.value = detune;
+        o.connect(lp);
+        o.start(at);
+        o.stop(at + dur + .03);
+      }
+      lp.connect(g).connect(to);
+    }
+
+    // Ta-ta-ta-TAAA, ta-ta, TAAAAA. The key and tempo shift a little every time.
+    function fanfare() {
+      hush();
+      if (!settings.fanfare || !ctx()) return;
+      const bus = ac.createGain();
+      bus.gain.value = .55;
+      bus.connect(out);
+      fan = bus;
+      const t0 = ac.currentTime + .03;
+      const beat = rand(.94, 1.06);
+      const key = [-2, 0, 0, 2, 3][Math.floor(rand(0, 5))];
+      const hz = semis => 523.25 * 2 ** ((semis + key) / 12);
+      const at = s => t0 + s * beat;
+      [[-5, 0, .14], [0, .15, .14], [4, .30, .14], [7, .45, .32], [4, .80, .14], [7, .95, .14]]
+        .forEach(([n, s, d]) => brass(hz(n), at(s), d * beat, .5, bus));
+      [[12, .5], [7, .3], [4, .3], [0, .3], [-12, .4]].forEach(([n, v]) => brass(hz(n), at(1.1), 1.7, v, bus));
+      [0, .45, 1.1].forEach(s => tone(hz(-24) * 1.5, at(s), .4, .9, 'sine', hz(-24), bus)); // timpani
+      [12, 16, 19, 24, 19, 24, 28].forEach((n, i) => tone(hz(n), at(1.3 + i * .09), .3, .1, 'triangle', 0, bus));
+    }
+    function hush() {
+      if (!fan || !ac) return;
+      fan.gain.setTargetAtTime(0, ac.currentTime, .05);
+      fan = null;
+    }
+
+    return { play, fanfare, hush, wake: ctx };
+  })();
+
+  // Every button makes the key-down tick the moment it's touched, then its own sound
+  // when the tap lands. data-sound names that sound; "none" means the handler plays one.
+  document.addEventListener('pointerdown', e => {
+    if (e.target.closest('button:not(:disabled)')) sound.play('press');
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button[data-sound]');
+    if (b && b.dataset.sound !== 'none') sound.play(b.dataset.sound);
+  });
+
+  // ---------- board ----------
   const cells = [];
   [...LETTERS].forEach((letter, r) => {
     const row = document.createElement('div');
     row.className = 'row ' + letter;
     const head = document.createElement('div');
-    head.className = 'head';
+    head.className = 'head ball';
     head.textContent = letter;
     row.append(head);
     for (let n = r * 15 + 1; n <= r * 15 + 15; n++) {
@@ -284,7 +590,7 @@
       cells[n].setAttribute('aria-label', `${letterOf(n)} ${n}${on ? ', sorteado' : ''}`);
     }
 
-    $('stage').className = started ? letterOf(last) : '';
+    $('screen').className = started ? 'on ' + letterOf(last) : '';
     $('word').hidden = started;
     $('call').hidden = !started;
     $('call').classList.remove('pop');
@@ -305,7 +611,7 @@
     $('hint').hidden = started;
     $('bingo').hidden = !started;
     $('meta').hidden = $('recent').hidden = !started;
-    $('undo').disabled = $('new').disabled = !started;
+    $('undo').disabled = $('menuNew').disabled = !started;
   }
 
   function tapCell(n) {
@@ -313,11 +619,12 @@
     if (n === lastTap.n && now - lastTap.at < COOLDOWN) return;
     lastTap = { n, at: now };
     if (called.includes(n)) askRemove(n);
-    else update([...called, n], true);
+    else { sound.play('tap'); update([...called, n], true); }
   }
 
   function askRemove(n) {
     removing = n;
+    sound.play('open');
     $('removeTitle').textContent = `Desmarcar ${letterOf(n)} ${n}?`;
     $('removeDialog').showModal();
   }
@@ -328,11 +635,36 @@
     $('removeDialog').close();
     update(called.filter(n => n !== removing));
   });
-  $('new').addEventListener('click', () => $('newDialog').showModal());
   $('newNo').addEventListener('click', () => $('newDialog').close());
   $('newYes').addEventListener('click', () => {
     $('newDialog').close();
     update([]);
+  });
+
+  // ---------- menu ----------
+  for (const [id, name] of THEMES) {
+    const b = document.createElement('button');
+    b.className = 'swatch';
+    b.dataset.theme = id;
+    b.dataset.sound = 'theme';
+    b.innerHTML = `<b></b><i>${[...LETTERS].map(l => `<span class="${l}"></span>`).join('')}</i>`;
+    b.firstChild.textContent = name;
+    b.addEventListener('click', () => { settings.theme = id; applySettings(); });
+    $('themes').append(b);
+  }
+  $('menu').addEventListener('click', () => $('menuDialog').showModal());
+  $('menuClose').addEventListener('click', () => $('menuDialog').close());
+  $('menuDialog').addEventListener('click', e => { if (e.target === $('menuDialog')) $('menuDialog').close(); });
+  $('menuNew').addEventListener('click', () => { $('menuDialog').close(); $('newDialog').showModal(); });
+  $('sfx').addEventListener('click', () => {
+    settings.sfx = !settings.sfx;
+    applySettings();
+    sound.play('on'); // silent when it was just turned off
+  });
+  $('fanfare').addEventListener('click', () => {
+    settings.fanfare = !settings.fanfare;
+    applySettings();
+    sound.play(settings.fanfare ? 'on' : 'off');
   });
 
   // ---------- bingo! ----------
@@ -343,10 +675,8 @@
     $('shout').append(s);
   });
 
-  const COLOURS = ['#0057d9', '#d0021b', '#7a1fa2', '#007a3d', '#ffffff'];
   const MAX_PIECES = 900;
-  const party = { on: false, since: 0, frame: 0, pieces: [] };
-  const rand = (a, b) => a + Math.random() * (b - a);
+  const party = { on: false, since: 0, frame: 0, pieces: [], colours: [] };
 
   // angle in degrees, 0 = right, -90 = up. Speeds scale with the screen.
   function explode(x, y, count, angle, spread, power) {
@@ -358,7 +688,7 @@
         x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
         w: unit * rand(.010, .020), h: unit * rand(.007, .013),
         turn: rand(0, 6.3), spin: rand(-7, 7), flip: rand(0, 6.3), flipSpeed: rand(4, 11),
-        round: Math.random() < .25, colour: COLOURS[Math.floor(rand(0, COLOURS.length))],
+        round: Math.random() < .25, colour: party.colours[Math.floor(rand(0, party.colours.length))],
       });
     }
   }
@@ -368,7 +698,11 @@
     party.on = true;
     party.since = performance.now();
     party.pieces = [];
+    const style = getComputedStyle(document.documentElement);
+    party.colours = ['--cB', '--cI', '--cN', '--cG'].map(v => style.getPropertyValue(v).trim()).concat('#ffffff');
     $('party').hidden = false;
+    sound.play('boom');
+    sound.fanfare();
 
     const canvas = $('confetti'), ctx = canvas.getContext('2d');
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -436,6 +770,8 @@
     party.on = false;
     cancelAnimationFrame(party.frame);
     $('party').hidden = true;
+    sound.hush();
+    sound.play('close');
   }
 
   $('bingo').addEventListener('click', startParty);
@@ -458,6 +794,7 @@
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+  applySettings();
   render();
 })();
 </script>

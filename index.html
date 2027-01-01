@@ -237,7 +237,7 @@
     background: radial-gradient(circle at 50% 46%, rgb(0 0 0 / 0) 52%, rgb(0 0 0 / .3) 100%),
                 radial-gradient(circle at 30% 22%, rgb(255 255 255 / .35), rgb(255 255 255 / 0) 30%);
   }
-  #foot { grid-row: 3; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6vh 0 max(3.5vh, env(safe-area-inset-bottom)); }
+  #foot { grid-row: 3; padding-top: 6vh; }
   #start {
     font-size: 26px; letter-spacing: .14em; text-transform: uppercase; color: var(--quiet);
     animation: breathe 1.4s ease-in-out infinite alternate;
@@ -248,7 +248,8 @@
     -webkit-mask: url("yuba-logo-line.svg") center / contain no-repeat;
     mask: url("yuba-logo-line.svg") center / contain no-repeat;
   }
-  #title { grid-row: 1; align-self: end; padding-bottom: 6vh; font-size: min(4.6vw, 9vh); line-height: 1; letter-spacing: -.01em; }
+  #head { grid-row: 1; align-self: end; display: grid; justify-items: center; gap: 3vh; padding-bottom: 6vh; }
+  #title { font-size: min(4.6vw, 9vh); line-height: 1; letter-spacing: -.01em; }
   @keyframes bob { to { transform: translateY(-1.2vw); } }
   @keyframes drop { from { transform: translateY(-14vh) scale(.6); opacity: 0; } }
   @keyframes breathe { to { opacity: .35; } }
@@ -358,13 +359,15 @@
 </main>
 
 <div id="splash">
-  <div id="title">Comunidade Yuba</div>
+  <div id="head">
+    <div id="logo" role="img" aria-label="Yuba"></div>
+    <div id="title">Comunidade Yuba</div>
+  </div>
   <div id="splashWord" role="img" aria-label="Bingo">
     <span class="ball B" style="--i:0"><span>B</span></span><span class="ball I" style="--i:1"><span>I</span></span><span class="ball N" style="--i:2"><span>N</span></span><span class="ball G" style="--i:3"><span>G</span></span><span class="ball O" style="--i:4"><span>O</span></span>
   </div>
   <div id="foot">
     <div id="start"></div>
-    <div id="logo" role="img" aria-label="Yuba"></div>
   </div>
 </div>
 

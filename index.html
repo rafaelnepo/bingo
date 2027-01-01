@@ -203,7 +203,7 @@
     position: fixed; inset: 0; z-index: 9; background: var(--bg);
     padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
              max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-    display: grid; grid-template-columns: minmax(0, 1fr) 19vw; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px 14px;
+    display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 12px;
   }
   /* Moving between screens: the number display is one shared element, so it grows from
      its place on the board to fill the screen and shrinks back, while the rest fades. */
@@ -218,7 +218,7 @@
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   }
-  #focusFrame { grid-column: 1; grid-row: 1 / -1; border-radius: 30px; padding: 9px; min-height: 0; background: var(--well); border: 2px solid var(--edge); box-shadow: var(--sink); }
+  #focusFrame { border-radius: 30px; padding: 9px; min-height: 0; background: var(--well); border: 2px solid var(--edge); box-shadow: var(--sink); }
   #focusScreen {
     container-type: size; height: 100%; border-radius: 22px; overflow: hidden;
     display: grid; place-items: center; background: var(--c); color: var(--on);
@@ -226,21 +226,19 @@
     box-shadow: inset 0 2px 7px rgb(0 0 0 / .28);
   }
   #focusCall { display: flex; align-items: baseline; gap: .26em; font-size: min(41cqw, 128cqh); line-height: .8; white-space: nowrap; }
-  /* The two labels sit above and below the column of previous numbers */
-  #focusMeta { display: contents; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); }
-  #focusMeta span { grid-column: 2; padding: 4px 0 0; display: flex; align-items: center; justify-content: center; gap: .7em; text-indent: .12em; }
-  #focusMeta span + span { grid-row: 3; padding: 0 0 2px; }
-  /* Down triangles either side of "Anteriores": newest at the top, older going down */
-  #focusMeta span:first-child::before, #focusMeta span:first-child::after {
-    content: ""; border: .36em solid transparent; border-top: .62em solid currentColor; border-bottom: 0;
+  #focusMeta { display: flex; justify-content: space-between; padding: 4px 6px 0; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); }
+  /* A triangle after "Anteriores": newest on the left, older to the right */
+  #focusMeta span:first-child::after {
+    content: ""; display: inline-block; margin-left: .7em;
+    border: .36em solid transparent; border-left: .62em solid currentColor; border-right: 0;
   }
-  #focusRecent { grid-column: 2; grid-row: 2; display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  #focusRecent { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; height: 14vh; }
   #focusRecent div {
     container-type: size; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 1.3vw;
     background: var(--well); border: 2px solid var(--edge); box-shadow: var(--sink-s);
   }
   #focusRecent .filled { background: var(--c); color: var(--on); box-shadow: var(--raise-s); }
-  #focusRecent span { line-height: 1; font-size: min(29cqw, 62cqh); }
+  #focusRecent span { line-height: 1; font-size: min(34cqw, 70cqh); }
 
   /* ---------- bingo! ----------
      Four celebrations take turns. #party gets the name of the one playing as its class. */
@@ -858,8 +856,8 @@
 
   // ---------- full-screen number ----------
   // Touching the display shows the current number across the whole screen,
-  // with the five before it down the right side. Touching again goes back to the board.
-  for (let i = 0; i < 5; i++) {
+  // with the six before it underneath. Touching again goes back to the board.
+  for (let i = 0; i < 6; i++) {
     const chip = document.createElement('div');
     chip.append(document.createElement('span'), document.createElement('span'));
     $('focusRecent').append(chip);
@@ -870,7 +868,7 @@
     $('focusScreen').className = letterOf(last);
     $('focusCall').children[0].textContent = letterOf(last);
     $('focusCall').children[1].textContent = last;
-    const before = called.slice(0, -1).slice(-5).reverse();
+    const before = called.slice(0, -1).slice(-6).reverse();
     [...$('focusRecent').children].forEach((chip, i) => {
       const n = before[i];
       chip.className = n ? 'filled ' + letterOf(n) : '';

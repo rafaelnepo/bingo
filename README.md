@@ -16,8 +16,8 @@ Draw numbers with your own machine or cage. The app shows them; it doesn't pick 
 
 - Tap each number on the board as it comes out. It fills the screen and stays marked on the board.
 - When someone wins, tap **BINGO!** for the confetti. Tap anywhere to go back.
-- To fix a mistake, tap **Desfazer** (Undo), or tap any marked number on the board.
-- Tap **Novo jogo** (New game) to clear the board.
+- To fix a mistake, tap the back arrow, or tap any marked number on the board.
+- Tap **+** (new game) to clear the board.
 - The game is saved as you go, so closing the app doesn't lose it.
 
 ## Code

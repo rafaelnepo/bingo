@@ -89,7 +89,7 @@
   /* ---------- side panel ---------- */
   #side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   #meta { display: flex; justify-content: space-between; font-size: 20px; color: var(--quiet); }
-  #recent { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #recent { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 8px; }
   #recent div {
     container-type: size; border-radius: 14px; background: #eef0f3;
     display: grid; place-items: center;
@@ -97,15 +97,14 @@
   #recent .filled { background: var(--c); color: var(--on); }
   #recent span { font-size: min(96cqh, 34cqw); line-height: 1; white-space: nowrap; }
   #hint { flex: 1; display: grid; place-items: center; text-wrap: balance; font-size: 32px; line-height: 1.2; text-align: center; padding: 8px 0; }
-  #bingo {
-    flex: none; height: 24%; min-height: 72px; border-radius: 18px;
-    background: var(--ink); color: #fff; font-size: min(4.6vw, 64px); line-height: 1;
-  }
+  #tools { flex: none; display: flex; justify-content: flex-end; gap: 8px; height: 76px; }
+  #tools button { border-radius: 16px; }
+  #bingo { flex: 1; background: var(--ink); color: #fff; font-size: min(3.5vw, 46px); line-height: 1; }
   #bingo:active { transform: scale(.97); }
-  #tools { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  #tools button { height: 54px; border: 3px solid var(--line); border-radius: 14px; font-size: 19px; }
-  #tools button:active { background: #eef0f3; }
-  #tools button:disabled { color: #a4a9b1; }
+  .icon { flex: none; width: 60px; border: 3px solid var(--line); display: grid; place-items: center; }
+  .icon svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .icon:active { background: #eef0f3; }
+  .icon:disabled { color: #a4a9b1; }
 
   /* ---------- board ---------- */
   #board { grid-column: 1 / -1; display: grid; gap: var(--gap); }
@@ -161,15 +160,16 @@
 
   @media (orientation: portrait) {
     #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr) auto; }
-    #recent { grid-template-rows: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #recent { grid-template-rows: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 700px), (max-height: 500px) {
     #app { gap: 8px; }
     :root { --gap: 3px; }
     .cell { border-radius: 5px; }
     #meta { font-size: 14px; }
-    #bingo { min-height: 50px; font-size: 28px; }
-    #tools button { height: 44px; font-size: 14px; }
+    #tools { height: 50px; }
+    #bingo { font-size: 24px; }
+    .icon { width: 50px; }
     #hint { font-size: 15px; }
     dialog { padding: 20px; }
     dialog h2 { font-size: 28px; }
@@ -193,12 +193,12 @@
 
   <aside id="side">
     <div id="meta"><span>Anteriores</span><span id="count"></span></div>
-    <div id="recent"><div><span></span></div><div><span></span></div></div>
+    <div id="recent"><div><span></span></div><div><span></span></div><div><span></span></div></div>
     <div id="hint">Toque no primeiro número sorteado</div>
-    <button id="bingo">BINGO!</button>
     <div id="tools">
-      <button id="undo">Desfazer</button>
-      <button id="new">Novo jogo</button>
+      <button id="bingo">BINGO!</button>
+      <button id="undo" class="icon" aria-label="Desfazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 9l5 5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button id="new" class="icon" aria-label="Novo jogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
     </div>
   </aside>
 
@@ -294,7 +294,7 @@
       if (pop) { void $('call').offsetWidth; $('call').classList.add('pop'); }
     }
 
-    const before = called.slice(0, -1).slice(-2).reverse();
+    const before = called.slice(0, -1).slice(-3).reverse();
     [...$('recent').children].forEach((box, i) => {
       const n = before[i];
       box.className = n ? 'filled ' + letterOf(n) : '';

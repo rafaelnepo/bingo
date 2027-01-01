@@ -32,25 +32,25 @@
     --bg: #e9e9e4; --key: #f0f0eb; --well: #dcdcd6; --ink: #1b1c1e; --quiet: #5b5f66;
     --hi: #ffffff; --lo: #b9bab2; --edge: transparent; --accent: #ffcb1f; --on-accent: #1b1c1e;
     --cB: #0057d9; --oB: #fff; --cI: #d0021b; --oI: #fff; --cN: #7a1fa2; --oN: #fff;
-    --cG: #007a3d; --oG: #fff; --cO: #ffae00; --oO: #14161a;
+    --cG: #007a3d; --oG: #fff; --cO: #dd5208; --oO: #fff;
   }
   [data-theme="areia"] {
     --bg: #e6dccb; --key: #eee5d5; --well: #d8ccb8; --ink: #2a2118; --quiet: #685b4b;
     --hi: #fbf4e6; --lo: #bdae95; --edge: transparent; --accent: #f5bd14; --on-accent: #2a2118;
     --cB: #0057d9; --oB: #fff; --cI: #d0021b; --oI: #fff; --cN: #7a1fa2; --oN: #fff;
-    --cG: #007a3d; --oG: #fff; --cO: #ffae00; --oO: #14161a;
+    --cG: #007a3d; --oG: #fff; --cO: #dd5208; --oO: #fff;
   }
   [data-theme="grafite"] {
     --bg: #2b2d31; --key: #33363b; --well: #222428; --ink: #f2f2ee; --quiet: #adb1b9;
     --hi: #41444b; --lo: #17181a; --edge: transparent; --accent: #ffcf3a; --on-accent: #1b1c1e;
     --cB: #2f7bff; --oB: #fff; --cI: #ee2f45; --oI: #fff; --cN: #a24bd6; --oN: #fff;
-    --cG: #0f9d55; --oG: #fff; --cO: #ffb81c; --oO: #14161a;
+    --cG: #0f9d55; --oG: #fff; --cO: #e8590c; --oO: #fff;
   }
   [data-theme="meia-noite"] {
     --bg: #1a2238; --key: #212b47; --well: #131a2c; --ink: #eef2ff; --quiet: #a3afcc;
     --hi: #2c3960; --lo: #0b101d; --edge: transparent; --accent: #ffd23f; --on-accent: #14161a;
     --cB: #2f7bff; --oB: #fff; --cI: #ee2f45; --oI: #fff; --cN: #a24bd6; --oN: #fff;
-    --cG: #0f9d55; --oG: #fff; --cO: #ffb81c; --oO: #14161a;
+    --cG: #0f9d55; --oG: #fff; --cO: #e8590c; --oO: #fff;
   }
   /* Okabe-Ito palette: stays distinguishable with red-green and blue-yellow colour blindness. */
   [data-theme="daltonico"] {
@@ -261,7 +261,7 @@
   @keyframes bounce { to { transform: translateY(-3vw); } }
 
   /* 1. One flood of yellow */
-  #party.flood { background: var(--cO); color: var(--oO); }
+  #party.flood { background: var(--accent); color: var(--on-accent); }
 
   /* 2. Five bands of colour, one letter each, sliding in from top and bottom */
   #party.bands { background: var(--ink); }

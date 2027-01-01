@@ -1,12 +1,18 @@
 // Serve from the cache straight away so the game works without Wi-Fi,
 // and refresh the cache in the background for the next launch.
-const CACHE = 'bingo-v1';
-const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+// Change the version when publishing: open iPads then reload into the new one.
+const CACHE = 'bingo-v2';
+const FILES = ['./', 'manifest.webmanifest', 'roboto-slab.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  const old = (await caches.keys()).filter(k => k.startsWith('bingo-') && k !== CACHE);
+  await Promise.all(old.map(k => caches.delete(k)));
+  await self.clients.claim();
+  if (old.length) for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => {});
+})()));
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
@@ -18,5 +24,5 @@ self.addEventListener('fetch', e => {
     return res;
   });
   e.waitUntil(fresh.catch(() => {}));
-  e.respondWith(caches.match(key).then(hit => hit || fresh));
+  e.respondWith(caches.open(CACHE).then(c => c.match(key)).then(hit => hit || fresh));
 });

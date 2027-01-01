@@ -9,10 +9,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bingo">
+<link rel="preload" href="roboto-slab.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
+  /* Roboto Slab (Google Fonts): its capital I has bars, so it can't be mistaken for a 1 or an l. */
+  @font-face {
+    font-family: "Roboto Slab"; src: url("roboto-slab.woff2") format("woff2");
+    font-weight: 100 900; font-display: block;
+  }
   :root {
     --ink: #14161a;
     --quiet: #6a6f78;
@@ -32,8 +38,8 @@
   html, body {
     position: fixed; inset: 0; overflow: hidden;
     background: #fff; color: var(--ink);
-    font-family: "Avenir Next", -apple-system, system-ui, sans-serif;
-    font-weight: 800;
+    font-family: "Roboto Slab", Rockwell, Georgia, serif;
+    font-weight: 900;
     font-variant-numeric: lining-nums;
     -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none;
@@ -65,12 +71,10 @@
     display: grid; place-items: center;
   }
   #call {
-    display: flex; align-items: baseline; gap: .24em;
-    font-size: min(42cqw, 112cqh);
-    line-height: .8; white-space: nowrap;
+    display: flex; align-items: baseline; gap: .26em;
+    font-size: min(42cqw, 120cqh);
+    line-height: .8; padding-bottom: .066em; white-space: nowrap; /* the gap keeps O 70 from reading as 070 */
   }
-  /* A wide gap keeps "O 70" from being misread as "070". */
-  #call .letter { font-size: .8em; }
   #call.pop { animation: pop .45s cubic-bezier(.16, 1, .3, 1); }
   @keyframes pop { from { transform: scale(.6); opacity: 0; } }
 
@@ -85,7 +89,7 @@
   /* ---------- side panel ---------- */
   #side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   #meta { display: flex; justify-content: space-between; font-size: 20px; color: var(--quiet); }
-  #recent { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #recent { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; }
   #recent div {
     container-type: size; border-radius: 14px; background: #eef0f3;
     display: grid; place-items: center;
@@ -93,6 +97,11 @@
   #recent .filled { background: var(--c); color: var(--on); }
   #recent span { font-size: min(96cqh, 34cqw); line-height: 1; white-space: nowrap; }
   #hint { flex: 1; display: grid; place-items: center; text-wrap: balance; font-size: 32px; line-height: 1.2; text-align: center; padding: 8px 0; }
+  #bingo {
+    flex: none; height: 24%; min-height: 72px; border-radius: 18px;
+    background: var(--ink); color: #fff; font-size: min(4.6vw, 64px); line-height: 1;
+  }
+  #bingo:active { transform: scale(.97); }
   #tools { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #tools button { height: 54px; border: 3px solid var(--line); border-radius: 14px; font-size: 19px; }
   #tools button:active { background: #eef0f3; }
@@ -105,7 +114,7 @@
     grid-template-columns: calc(var(--cell-h) + 8px) repeat(15, minmax(0, 1fr));
   }
   .row > * {
-    height: var(--cell-h); display: grid; place-items: center; line-height: 1;
+    height: var(--cell-h); display: grid; place-items: center; line-height: 1; padding: 0 0 .07em;
     font-size: min(calc(var(--cell-h) * .74), 4vw); letter-spacing: -.03em;
   }
   .row .head {
@@ -116,6 +125,24 @@
   .cell.called { background: var(--c); color: var(--on); font-weight: 700; }
   .cell.latest { outline: 5px solid var(--ink); outline-offset: -1px; z-index: 1; }
   .cell:not(.called):active { background: var(--line); }
+
+  /* ---------- bingo! ---------- */
+  #party {
+    position: fixed; inset: 0; z-index: 10; overflow: hidden;
+    display: grid; place-items: center;
+    background: #ffae00; color: var(--ink);
+    animation: flood .3s ease-out;
+  }
+  #shout { display: flex; font-size: 26.5vw; line-height: 1; letter-spacing: -.01em; }
+  #shout span {
+    animation: blast .7s cubic-bezier(.2, 1.5, .4, 1) backwards, bounce 1.1s ease-in-out 1.2s infinite alternate;
+    animation-delay: calc(var(--i) * 70ms), calc(1.2s + var(--i) * 130ms);
+  }
+  #confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #back { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); font-size: 26px; }
+  @keyframes flood { from { opacity: 0; } }
+  @keyframes blast { from { transform: scale(0) rotate(-25deg); } }
+  @keyframes bounce { to { transform: translateY(-3vw); } }
 
   /* ---------- dialogs ---------- */
   dialog {
@@ -134,13 +161,14 @@
 
   @media (orientation: portrait) {
     #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr) auto; }
-    #recent { grid-template-rows: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #recent { grid-template-rows: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 700px), (max-height: 500px) {
     #app { gap: 8px; }
     :root { --gap: 3px; }
     .cell { border-radius: 5px; }
     #meta { font-size: 14px; }
+    #bingo { min-height: 50px; font-size: 28px; }
     #tools button { height: 44px; font-size: 14px; }
     #hint { font-size: 15px; }
     dialog { padding: 20px; }
@@ -150,7 +178,7 @@
     .choices button { font-size: 20px; min-height: 64px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #call.pop { animation: none; }
+    #call.pop, #party, #shout span { animation: none; }
   }
 </style>
 </head>
@@ -165,8 +193,9 @@
 
   <aside id="side">
     <div id="meta"><span>Anteriores</span><span id="count"></span></div>
-    <div id="recent"><div><span></span></div><div><span></span></div><div><span></span></div></div>
+    <div id="recent"><div><span></span></div><div><span></span></div></div>
     <div id="hint">Toque no primeiro número sorteado</div>
+    <button id="bingo">BINGO!</button>
     <div id="tools">
       <button id="undo">Desfazer</button>
       <button id="new">Novo jogo</button>
@@ -175,6 +204,12 @@
 
   <section id="board" aria-label="Números sorteados"></section>
 </main>
+
+<div id="party" hidden>
+  <div id="shout" role="img" aria-label="Bingo!"></div>
+  <canvas id="confetti"></canvas>
+  <div id="back">Toque para voltar ao jogo</div>
+</div>
 
 <dialog id="newDialog" autofocus>
   <h2>Começar um novo jogo?</h2>
@@ -259,7 +294,7 @@
       if (pop) { void $('call').offsetWidth; $('call').classList.add('pop'); }
     }
 
-    const before = called.slice(0, -1).slice(-3).reverse();
+    const before = called.slice(0, -1).slice(-2).reverse();
     [...$('recent').children].forEach((box, i) => {
       const n = before[i];
       box.className = n ? 'filled ' + letterOf(n) : '';
@@ -268,6 +303,7 @@
 
     $('count').textContent = `${called.length} de ${TOTAL}`;
     $('hint').hidden = started;
+    $('bingo').hidden = !started;
     $('meta').hidden = $('recent').hidden = !started;
     $('undo').disabled = $('new').disabled = !started;
   }
@@ -298,6 +334,112 @@
     $('newDialog').close();
     update([]);
   });
+
+  // ---------- bingo! ----------
+  [...'BINGO!'].forEach((ch, i) => {
+    const s = document.createElement('span');
+    s.textContent = ch;
+    s.style.setProperty('--i', i);
+    $('shout').append(s);
+  });
+
+  const COLOURS = ['#0057d9', '#d0021b', '#7a1fa2', '#007a3d', '#ffffff'];
+  const MAX_PIECES = 900;
+  const party = { on: false, since: 0, frame: 0, pieces: [] };
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  // angle in degrees, 0 = right, -90 = up. Speeds scale with the screen.
+  function explode(x, y, count, angle, spread, power) {
+    const unit = Math.max(innerWidth, innerHeight);
+    for (let i = 0; i < count && party.pieces.length < MAX_PIECES; i++) {
+      const a = (angle + rand(-spread, spread)) * Math.PI / 180;
+      const v = unit * power * rand(.25, 1);
+      party.pieces.push({
+        x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        w: unit * rand(.010, .020), h: unit * rand(.007, .013),
+        turn: rand(0, 6.3), spin: rand(-7, 7), flip: rand(0, 6.3), flipSpeed: rand(4, 11),
+        round: Math.random() < .25, colour: COLOURS[Math.floor(rand(0, COLOURS.length))],
+      });
+    }
+  }
+
+  function startParty() {
+    if (party.on) return;
+    party.on = true;
+    party.since = performance.now();
+    party.pieces = [];
+    $('party').hidden = false;
+
+    const canvas = $('confetti'), ctx = canvas.getContext('2d');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let last = party.since, nextBurst = 0, first = true;
+
+    const tick = now => {
+      if (!party.on) return;
+      const W = innerWidth, H = innerHeight, unit = Math.max(W, H);
+      const scale = Math.min(devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(W * scale) || canvas.height !== Math.round(H * scale)) {
+        canvas.width = Math.round(W * scale);
+        canvas.height = Math.round(H * scale);
+      }
+      const dt = Math.min((now - last) / 1000, .05);
+      last = now;
+
+      if (calm) {
+        if (now >= nextBurst) { explode(rand(0, W), -20, 2, 90, 20, .1); nextBurst = now + 120; }
+      } else if (first) {
+        first = false;
+        explode(W / 2, H / 2, 260, 0, 180, 1.5);
+        explode(0, H, 120, -58, 20, 2.1);
+        explode(W, H, 120, -122, 20, 2.1);
+        nextBurst = now + 800;
+      } else if (now >= nextBurst) {
+        // Big and fast for the first 8 seconds, then a steady pop until someone taps
+        const big = now - party.since < 8000;
+        explode(rand(.1, .9) * W, rand(.1, .6) * H, big ? 130 : 60, 0, 180, big ? 1.2 : .9);
+        if (big) {
+          explode(0, H, 50, -58, 20, 2);
+          explode(W, H, 50, -122, 20, 2);
+        }
+        nextBurst = now + (big ? 650 : 1300);
+      }
+
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const drag = Math.exp(-2.2 * dt);
+      party.pieces = party.pieces.filter(p => {
+        p.vx *= drag;
+        p.vy = p.vy * drag + unit * .75 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.turn += p.spin * dt;
+        p.flip += p.flipSpeed * dt;
+        if (p.y > H + 40) return false;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.turn);
+        ctx.scale(1, Math.cos(p.flip));
+        ctx.fillStyle = p.colour;
+        if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.h * .7, 0, 6.3); ctx.fill(); }
+        else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+        return true;
+      });
+      party.frame = requestAnimationFrame(tick);
+    };
+    party.frame = requestAnimationFrame(tick);
+  }
+
+  function stopParty() {
+    // Ignore the extra taps of an excited finger right after it opens
+    if (performance.now() - party.since < 1000) return;
+    party.on = false;
+    cancelAnimationFrame(party.frame);
+    $('party').hidden = true;
+  }
+
+  $('bingo').addEventListener('click', startParty);
+  $('party').addEventListener('click', stopParty);
 
   // No pinch zoom, no long-press menu
   for (const type of ['gesturestart', 'contextmenu']) {

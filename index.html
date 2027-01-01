@@ -257,7 +257,8 @@
   .bands #stripes, .bands #shout { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
   .bands #shout { font-size: 17.5vw; }
   .bands #stripes i { background: var(--c); }
-  .bands #shout span { display: grid; place-items: center; color: var(--on); }
+  /* All five letters white; the shadow keeps them readable on the yellow band */
+  .bands #shout span { display: grid; place-items: center; color: #fff; text-shadow: 0 .03em .09em rgb(0 0 0 / .4); }
   .bands #stripes i, .bands #shout span {
     animation: slideDown .65s cubic-bezier(.2, 1.25, .4, 1) backwards;
     animation-delay: calc(var(--i) * 90ms);

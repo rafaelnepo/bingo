@@ -777,7 +777,11 @@
     if (n === lastTap.n && now - lastTap.at < COOLDOWN) return;
     lastTap = { n, at: now };
     if (called.includes(n)) askRemove(n);
-    else { sound.play('tap'); update([...called, n], true); }
+    else {
+      sound.play('tap');
+      update([...called, n], true);
+      $('focus').hidden = false; // a new number goes straight to the full-screen view
+    }
   }
 
   function askRemove(n) {

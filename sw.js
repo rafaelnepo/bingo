@@ -1,7 +1,7 @@
 // Serve from the cache straight away so the game works without Wi-Fi,
 // and refresh the cache in the background for the next launch.
 // Change the version when publishing: open iPads then reload into the new one.
-const CACHE = 'bingo-v6';
+const CACHE = 'bingo-v7';
 const FILES = ['./', 'manifest.webmanifest', 'yuba-logo.svg', 'atkinson-hyperlegible-next.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

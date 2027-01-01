@@ -218,26 +218,37 @@
   /* ---------- start screen ---------- */
   #splash {
     position: fixed; inset: 0; z-index: 20; background: var(--bg);
-    display: grid; place-items: center; align-content: center; gap: 5.5vh;
+    display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center;
     transition: opacity .45s ease-out, transform .45s ease-out;
   }
   #splash.gone { opacity: 0; transform: scale(1.05); pointer-events: none; }
-  /* The logo is a mask, so it takes the theme's ink colour. */
-  #logo {
-    width: min(36vw, 75vh); aspect-ratio: 900 / 420; background: var(--ink);
-    -webkit-mask: url("yuba-logo.svg") center / contain no-repeat;
-    mask: url("yuba-logo.svg") center / contain no-repeat;
-  }
-  #splashWord { display: flex; gap: 1.6vw; }
+  #splashWord { grid-row: 2; display: flex; gap: 1.8vw; }
+  /* Each ball is a sphere: the lighting stays still while the label rolls across it. */
   #splashWord .ball {
-    width: 15vw; height: 15vw; font-size: 10vw; box-shadow: var(--raise);
-    animation: drop .7s cubic-bezier(.2, 1.4, .4, 1) backwards;
-    animation-delay: calc(.15s + var(--i) * 90ms);
+    position: relative; overflow: hidden;
+    width: 16.5vw; height: 16.5vw; font-size: 11vw; box-shadow: var(--raise);
+    animation: drop .7s cubic-bezier(.2, 1.4, .4, 1) backwards, bob 2.6s ease-in-out infinite alternate;
+    animation-delay: calc(.15s + var(--i) * 90ms), calc(1.4s + var(--i) * 260ms);
   }
+  #splashWord .ball span { grid-area: 1 / 1; width: 100%; height: 100%; display: grid; place-items: center; will-change: transform; }
+  #splashWord .ball .num { font-size: .74em; letter-spacing: -.03em; }
+  #splashWord .ball::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 50% 46%, rgb(0 0 0 / 0) 52%, rgb(0 0 0 / .3) 100%),
+                radial-gradient(circle at 30% 22%, rgb(255 255 255 / .35), rgb(255 255 255 / 0) 30%);
+  }
+  #foot { grid-row: 3; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6vh 0 max(3.5vh, env(safe-area-inset-bottom)); }
   #start {
     font-size: 26px; letter-spacing: .14em; text-transform: uppercase; color: var(--quiet);
     animation: breathe 1.4s ease-in-out infinite alternate;
   }
+  /* The logo is a mask, so it takes the theme's ink colour. */
+  #logo {
+    width: min(15vw, 30vh); aspect-ratio: 900 / 420; background: var(--ink);
+    -webkit-mask: url("yuba-logo.svg") center / contain no-repeat;
+    mask: url("yuba-logo.svg") center / contain no-repeat;
+  }
+  @keyframes bob { to { transform: translateY(-1.2vw); } }
   @keyframes drop { from { transform: translateY(-14vh) scale(.6); opacity: 0; } }
   @keyframes breathe { to { opacity: .35; } }
 
@@ -346,11 +357,13 @@
 </main>
 
 <div id="splash">
-  <div id="logo" role="img" aria-label="Yuba"></div>
   <div id="splashWord" aria-label="Bingo">
-    <span class="ball B" style="--i:0">B</span><span class="ball I" style="--i:1">I</span><span class="ball N" style="--i:2">N</span><span class="ball G" style="--i:3">G</span><span class="ball O" style="--i:4">O</span>
+    <span class="ball B" style="--i:0"><span>B</span></span><span class="ball I" style="--i:1"><span>I</span></span><span class="ball N" style="--i:2"><span>N</span></span><span class="ball G" style="--i:3"><span>G</span></span><span class="ball O" style="--i:4"><span>O</span></span>
   </div>
-  <div id="start"></div>
+  <div id="foot">
+    <div id="start"></div>
+    <div id="logo" role="img" aria-label="Yuba"></div>
+  </div>
 </div>
 
 <div id="party" hidden>
@@ -820,9 +833,65 @@
   $('start').textContent = called.length ? 'Toque para continuar' : 'Toque para começar';
   $('splash').addEventListener('click', () => {
     sound.play('start');
+    idle.on = false;
+    clearTimeout(idle.timer);
     $('splash').classList.add('gone');
     setTimeout(() => { $('splash').hidden = true; }, 500);
   }, { once: true });
+
+  // While it waits, the balls take turns rolling over to show a number that could
+  // still come out of their column, then roll back to their letter.
+  const idle = { on: !matchMedia('(prefers-reduced-motion: reduce)').matches, timer: 0 };
+  const ROLL = 750;
+
+  // Rolls the label off one edge of the sphere and the new one in from the other.
+  function roll(label, text, isNumber) {
+    const angle = rand(0, Math.PI * 2), dx = Math.cos(angle), dy = Math.sin(angle);
+    const deg = angle * 180 / Math.PI, t0 = performance.now();
+    let swapped = false;
+    const step = now => {
+      let p = Math.min((now - t0) / ROLL, 1);
+      p = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2;
+      let turn = p * Math.PI;
+      if (turn > Math.PI / 2) {
+        if (!swapped) { swapped = true; label.textContent = text; label.classList.toggle('num', isNumber); }
+        turn -= Math.PI;
+      }
+      const slide = Math.sin(turn) * 47, squash = Math.max(Math.cos(turn), .001);
+      label.style.transform = p < 1
+        ? `translate(${dx * slide}%, ${dy * slide}%) rotate(${deg}deg) scaleX(${squash}) rotate(${-deg}deg)`
+        : '';
+      if (p < 1 && idle.on) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const idleBalls = [...$('splashWord').children].map((ball, column) => ({ label: ball.firstChild, column, busy: false, last: 0 }));
+  function idleTick() {
+    if (!idle.on) return;
+    const free = idleBalls.filter(b => !b.busy);
+    // At most two balls show numbers at once, so the word stays readable
+    const ball = free.length > 3 ? free[Math.floor(rand(0, free.length))] : null;
+    const left = [];
+    if (ball) for (let n = ball.column * 15 + 1; n <= ball.column * 15 + 15; n++) {
+      if (!called.includes(n) && n !== ball.last) left.push(n);
+    }
+    if (left.length) {
+      ball.busy = true;
+      let wait = 0;
+      // One number, sometimes two or three in a row, then back to the letter
+      for (let turns = Math.random() < .35 ? Math.ceil(rand(1, 3)) : 1; turns > 0 && left.length; turns--) {
+        const n = left.splice(Math.floor(rand(0, left.length)), 1)[0];
+        setTimeout(() => roll(ball.label, n, true), wait);
+        ball.last = n;
+        wait += ROLL + rand(1500, 2300);
+      }
+      setTimeout(() => roll(ball.label, LETTERS[ball.column], false), wait);
+      setTimeout(() => { ball.busy = false; }, wait + ROLL + 600);
+    }
+    idle.timer = setTimeout(idleTick, rand(700, 1400));
+  }
+  idle.timer = setTimeout(idleTick, 1600);
 
   // No pinch zoom, no long-press menu
   for (const type of ['gesturestart', 'contextmenu']) {

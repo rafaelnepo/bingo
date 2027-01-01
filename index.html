@@ -578,13 +578,14 @@
 
     // iPadOS only lets sound start from inside a touch, and as a Home Screen app it
     // also suspends the audio whenever the app leaves the screen. So every touch makes
-    // sure the audio is awake: resume it, nudge it with a silent blip, keep a silent
-    // <audio> loop going (that puts the app in the "media" category, which is not
-    // silenced by the mute setting), and start over with a fresh context if the old
-    // one will not wake up.
-    let keepAlive = null, stuck = 0;
-    function silentLoop() {
-      const rate = 8000, n = rate / 4, bytes = new Uint8Array(44 + n);
+    // sure the audio is awake: resume it, keep a silent <audio> loop going (that puts
+    // the app in the "media" category, which is not silenced by the mute setting), and
+    // start over with a fresh context only if the old one has stayed asleep for seconds.
+    // The loop uses the context's own sample rate: a different rate makes iPadOS switch
+    // the hardware rate, which garbles everything else.
+    let keepAlive = null, asleepSince = 0, lastUnlock = 0;
+    function silentLoop(rate) {
+      const n = rate, bytes = new Uint8Array(44 + n); // one second, 8-bit mono
       const view = new DataView(bytes.buffer);
       const text = (at, str) => [...str].forEach((ch, i) => view.setUint8(at + i, ch.charCodeAt(0)));
       text(0, 'RIFF'); view.setUint32(4, 36 + n, true); text(8, 'WAVEfmt ');
@@ -592,26 +593,28 @@
       view.setUint32(24, rate, true); view.setUint32(28, rate, true);
       view.setUint16(32, 1, true); view.setUint16(34, 8, true);
       text(36, 'data'); view.setUint32(40, n, true);
-      bytes.fill(128, 44); // 8-bit silence
+      bytes.fill(128, 44); // silence
       const el = new Audio(URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' })));
       el.loop = true;
       el.setAttribute('playsinline', '');
       return el;
     }
     function unlock() {
+      const now = performance.now();
+      if (now - lastUnlock < 100) return; // touchend and click of the same tap
+      lastUnlock = now;
       if (!settings.sfx && !settings.fanfare) return;
-      if (ac && (ac.state === 'closed' || stuck > 3)) { try { ac.close(); } catch {} ac = null; fan = null; stuck = 0; }
-      if (!ctx()) return;
-      if (ac.state === 'running') stuck = 0;
-      else {
-        stuck++;
-        const blip = ac.createBufferSource();
-        blip.buffer = ac.createBuffer(1, 1, ac.sampleRate);
-        blip.connect(ac.destination);
-        blip.start(0);
+      if (ac && ac.state === 'running') asleepSince = 0;
+      else if (ac) {
+        asleepSince = asleepSince || now;
+        if (ac.state === 'closed' || now - asleepSince > 4000) {
+          try { ac.close(); } catch {}
+          ac = null; fan = null; asleepSince = 0;
+        }
       }
+      if (!ctx()) return;
       try {
-        keepAlive = keepAlive || silentLoop();
+        keepAlive = keepAlive || silentLoop(ac.sampleRate);
         if (keepAlive.paused) keepAlive.play().catch(() => {});
       } catch {}
     }
@@ -693,7 +696,13 @@
 
     function play(name) {
       if (!settings.sfx || !effects[name] || !ctx()) return;
-      effects[name](ac.currentTime + .005);
+      if (ac.state === 'running') { effects[name](ac.currentTime + .005); return; }
+      // Still waking up: the clock is frozen, so anything scheduled now would pile up
+      // and burst out together later. Play it only if the wake-up is quick.
+      const asked = performance.now(), context = ac;
+      context.resume().then(() => {
+        if (context === ac && ac.state === 'running' && performance.now() - asked < 250) effects[name](ac.currentTime + .005);
+      }).catch(() => {});
     }
 
     // The winner's walk to the stage: a quiet loop that builds up four bars at a time

@@ -204,9 +204,20 @@
     padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
              max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 12px;
-    animation: zoom .22s ease-out;
   }
-  @keyframes zoom { from { opacity: 0; transform: scale(.96); } }
+  /* Moving between screens: the number display is one shared element, so it grows from
+     its place on the board to fill the screen and shrinks back, while the rest fades. */
+  #screen, #focusScreen { view-transition-name: display; }
+  ::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3, .1, .2, 1); }
+  ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .42s; }
+  ::view-transition-old(display), ::view-transition-new(display) { height: 100%; }
+  @supports not (view-transition-name: none) {
+    #focus { animation: zoom .25s ease-out; }
+    @keyframes zoom { from { opacity: 0; transform: scale(.96); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
   #focusFrame { border-radius: 30px; padding: 9px; min-height: 0; background: var(--well); border: 2px solid var(--edge); box-shadow: var(--sink); }
   #focusScreen {
     container-type: size; height: 100%; border-radius: 22px; overflow: hidden;
@@ -779,8 +790,8 @@
     if (called.includes(n)) askRemove(n);
     else {
       sound.play('tap');
-      update([...called, n], true);
-      $('focus').hidden = false; // a new number goes straight to the full-screen view
+      // A new number goes straight to the full-screen view
+      glide(() => { update([...called, n], false); $('focus').hidden = false; });
     }
   }
 
@@ -829,6 +840,16 @@
     sound.play(settings.fanfare ? 'on' : 'off');
   });
 
+  // Changes what's on screen with a smooth transition where the browser can do one.
+  function glide(change) {
+    if (!document.startViewTransition || document.visibilityState !== 'visible') { change(); return; }
+    // The change itself always happens; only the animation can be skipped (a second
+    // tap mid-way, say), and that is not an error worth reporting.
+    const moving = document.startViewTransition(change);
+    moving.ready.catch(() => {});
+    moving.finished.catch(() => {});
+  }
+
   // ---------- full-screen number ----------
   // Touching the display shows the current number across the whole screen,
   // with the nine before it underneath. Touching again goes back to the board.
@@ -854,11 +875,11 @@
   $('stage').addEventListener('click', () => {
     if (!called.length) return;
     sound.play('open');
-    $('focus').hidden = false;
+    glide(() => { $('focus').hidden = false; });
   });
   $('focus').addEventListener('click', () => {
     sound.play('close');
-    $('focus').hidden = true;
+    glide(() => { $('focus').hidden = true; });
   });
 
   // ---------- bingo! ----------
@@ -1027,7 +1048,7 @@
     if (performance.now() - party.since < 1000) return;
     party.on = false;
     cancelAnimationFrame(party.frame);
-    $('party').hidden = true;
+    glide(() => { $('party').hidden = true; });
     sound.hush();
     sound.play('close');
   }

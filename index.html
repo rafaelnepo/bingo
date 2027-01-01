@@ -242,12 +242,13 @@
     font-size: 26px; letter-spacing: .14em; text-transform: uppercase; color: var(--quiet);
     animation: breathe 1.4s ease-in-out infinite alternate;
   }
-  /* The logo is a mask, so it takes the theme's ink colour. */
+  /* The logo is a mask, so it takes the theme's colour. */
   #logo {
-    width: min(15vw, 30vh); aspect-ratio: 900 / 420; background: var(--ink);
-    -webkit-mask: url("yuba-logo.svg") center / contain no-repeat;
-    mask: url("yuba-logo.svg") center / contain no-repeat;
+    width: min(15vw, 40vh); aspect-ratio: 1373 / 420; background: var(--quiet); opacity: .75;
+    -webkit-mask: url("yuba-logo-line.svg") center / contain no-repeat;
+    mask: url("yuba-logo-line.svg") center / contain no-repeat;
   }
+  #title { grid-row: 1; align-self: end; padding-bottom: 6vh; font-size: min(4.6vw, 9vh); line-height: 1; letter-spacing: -.01em; }
   @keyframes bob { to { transform: translateY(-1.2vw); } }
   @keyframes drop { from { transform: translateY(-14vh) scale(.6); opacity: 0; } }
   @keyframes breathe { to { opacity: .35; } }
@@ -357,7 +358,8 @@
 </main>
 
 <div id="splash">
-  <div id="splashWord" aria-label="Bingo">
+  <div id="title">Comunidade Yuba</div>
+  <div id="splashWord" role="img" aria-label="Bingo">
     <span class="ball B" style="--i:0"><span>B</span></span><span class="ball I" style="--i:1"><span>I</span></span><span class="ball N" style="--i:2"><span>N</span></span><span class="ball G" style="--i:3"><span>G</span></span><span class="ball O" style="--i:4"><span>O</span></span>
   </div>
   <div id="foot">
